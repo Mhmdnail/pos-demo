@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Laporan — POS Coffee Shop</title>
+<link rel="stylesheet" href="shared.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>
+buildShell('Laporan', 'reports.html');
+const content = document.getElementById('page-content');
+let activeTab = 'Penjualan';
+const tabs = ['Penjualan','Produk','Shift','Kas Kecil'];
+
+// Dummy daily data
+const dailyData = [
+  { date:'2025-06-05', revenue:1850000, orders:22 },
+  { date:'2025-06-06', revenue:2100000, orders:28 },
+  { date:'2025-06-07', revenue:1650000, orders:19 },
+  { date:'2025-06-08', revenue:2300000, orders:31 },
+  { date:'2025-06-09', revenue:1980000, orders:25 },
+  { date:'2025-06-10', revenue:3870000, orders:60 },
+  { date:'2025-06-11', revenue:563000,  orders:8  },
+];
+const byPayment = [
+  { method:'cash',    count:95, total:3820000 },
+  { method:'qris',    count:42, total:1680000 },
+  { method:'edc',     count:18, total:720000  },
+  { method:'ewallet', count:12, total:480000  },
+];
+const topProducts = [
+  { name:'Cappuccino', qty:68, revenue:2176000 },
+  { name:'Latte',      qty:54, revenue:1728000 },
+  { name:'Flat White', qty:41, revenue:1435000 },
+  { name:'Matcha Latte',qty:38,revenue:1330000 },
+  { name:'Americano',  qty:35, revenue:875000  },
+  { name:'Cold Brew',  qty:28, revenue:1064000 },
+];
+const payColors = ['#1D9E75','#3B82F6','#F59E0B','#8B5CF6'];
+
+const totalRevenue = dailyData.reduce((s,d)=>s+d.revenue,0);
+const totalOrders  = dailyData.reduce((s,d)=>s+d.orders,0);
+const avgOrder     = Math.round(totalRevenue / totalOrders);
+
+function render() {
+  content.innerHTML = `
+  <div class="page-header" style="flex-wrap:wrap;">
+    <h1 class="page-title">Laporan & Analitik</h1>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div style="display:flex;gap:4px;">
+        ${['7 Hari','Bulan Ini','Custom'].map(q=>`
+          <button class="btn btn-outline btn-sm" style="${q==='7 Hari'?'background:var(--brand-mid);color:#fff;border-color:var(--brand-mid);':''}" onclick="this.parentElement.querySelectorAll('button').forEach(b=>{b.style.background='';b.style.color='';b.style.borderColor=''});this.style.background='var(--brand-mid)';this.style.color='#fff';this.style.borderColor='var(--brand-mid)'">${q}</button>`).join('')}
+      </div>
+      <input type="date" class="form-input" style="width:140px;" value="2025-06-05"/>
+      <span style="color:var(--txt3);">s/d</span>
+      <input type="date" class="form-input" style="width:140px;" value="2025-06-11"/>
+      <button class="btn btn-primary">Tampilkan</button>
+      <div style="display:flex;gap:4px;border-left:1px solid var(--border);padding-left:8px;">
+        <button class="btn btn-outline btn-sm"><i class="ti ti-table-export" style="font-size:13px;margin-right:3px;"></i>CSV</button>
+        <button class="btn btn-outline btn-sm"><i class="ti ti-file-type-pdf" style="font-size:13px;margin-right:3px;"></i>PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-grid summary-grid-4" style="margin-bottom:20px;">
+    <div class="stat-card"><div class="stat-label">Total Omzet</div><div class="stat-value" style="font-size:18px;color:var(--brand-mid);">${formatRp(totalRevenue)}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Order</div><div class="stat-value">${totalOrders}</div></div>
+    <div class="stat-card"><div class="stat-label">Rata-rata / Order</div><div class="stat-value" style="font-size:18px;">${formatRp(avgOrder)}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Diskon</div><div class="stat-value" style="font-size:18px;color:var(--amber);">${formatRp(15000)}</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div style="display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:20px;">
+    ${tabs.map(t=>`
+      <button onclick="activeTab='${t}';render()" style="padding:8px 16px;font-size:13px;font-weight:500;background:none;border:none;cursor:pointer;border-bottom:${activeTab===t?'2px solid var(--brand-mid)':'2px solid transparent'};margin-bottom:-2px;color:${activeTab===t?'var(--brand-mid)':'var(--txt3)'};font-family:inherit;">${t}</button>`).join('')}
+  </div>
+
+  <div id="tab-content"></div>`;
+
+  renderTab();
+}
+
+function renderTab() {
+  const tc = document.getElementById('tab-content');
+  if (!tc) return;
+
+  if (activeTab === 'Penjualan') {
+    tc.innerHTML = `
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="font-weight:600;">Trend Omzet Harian</div>
+        <div style="font-size:12px;color:var(--txt3);">5 Jun – 11 Jun 2025</div>
+      </div>
+      <canvas id="sales-chart" height="80"></canvas>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:16px;">Metode Pembayaran</div>
+        <canvas id="payment-chart" height="180"></canvas>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;">
+          ${byPayment.map((p,i)=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div style="width:10px;height:10px;border-radius:2px;background:${payColors[i]};"></div>
+                <span>${p.method.toUpperCase()}</span>
+                <span style="color:var(--txt3);">${p.count}×</span>
+              </div>
+              <span style="font-weight:600;">${formatRp(p.total)}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px;">Detail Harian</div>
+        <table class="table">
+          <thead><tr><th>Tanggal</th><th class="text-right">Order</th><th class="text-right">Omzet</th></tr></thead>
+          <tbody>
+            ${dailyData.map(d=>`
+              <tr>
+                <td style="font-size:12px;">${formatDate(d.date)}</td>
+                <td class="text-right">${d.orders}</td>
+                <td class="text-right font-bold" style="color:var(--brand-mid);">${formatRp(d.revenue)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+    setTimeout(() => drawCharts(), 50);
+  } else if (activeTab === 'Produk') {
+    tc.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:16px;">Top Produk Terlaris</div>
+        <canvas id="product-chart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px;">Rincian Penjualan Produk</div>
+        <table class="table">
+          <thead><tr><th>Produk</th><th class="text-right">Qty</th><th class="text-right">Omzet</th></tr></thead>
+          <tbody>
+            ${topProducts.map(p=>`
+              <tr>
+                <td style="font-weight:500;">${p.name}</td>
+                <td class="text-right">${p.qty}</td>
+                <td class="text-right font-bold" style="color:var(--brand-mid);">${formatRp(p.revenue)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+    setTimeout(() => {
+      const ctx = document.getElementById('product-chart');
+      if (ctx) new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: topProducts.map(p=>p.name),
+          datasets: [{ label:'Qty Terjual', data: topProducts.map(p=>p.qty),
+            backgroundColor: '#1D9E75', borderRadius: 6 }]
+        },
+        options: { responsive:true, plugins:{ legend:{display:false} }, scales:{ y:{beginAtZero:true,grid:{color:'#F0F2F0'}} } }
+      });
+    }, 50);
+  } else if (activeTab === 'Shift') {
+    tc.innerHTML = `
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:14px 16px;font-weight:600;border-bottom:1px solid var(--border);">Rekap Shift</div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Kode Shift</th><th>Kasir</th><th class="text-right">Order</th><th class="text-right">Omzet</th><th class="text-right">Cash</th><th class="text-right">QRIS</th><th>Status</th></tr></thead>
+          <tbody>
+            ${DUMMY.shifts.map(s=>`
+              <tr>
+                <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${s.code}</code></td>
+                <td>${s.cashier_name}</td>
+                <td class="text-right">${s.total_orders}</td>
+                <td class="text-right font-bold" style="color:var(--brand-mid);">${formatRp(s.total_revenue)}</td>
+                <td class="text-right">${formatRp(s.total_cash)}</td>
+                <td class="text-right">${formatRp(s.total_qris)}</td>
+                <td><span class="badge ${s.status==='open'?'badge-green':'badge-gray'}">${s.status==='open'?'Aktif':'Tutup'}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } else if (activeTab === 'Kas Kecil') {
+    tc.innerHTML = `
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:14px 16px;font-weight:600;border-bottom:1px solid var(--border);">Laporan Kas Kecil</div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Waktu</th><th>Tipe</th><th>Kategori</th><th>Keterangan</th><th class="text-right">Jumlah</th><th class="text-right">Saldo</th></tr></thead>
+          <tbody>
+            ${DUMMY.kasKecil.map(t=>`
+              <tr>
+                <td style="font-size:12px;color:var(--txt3);">${formatDateTime(t.created_at)}</td>
+                <td><span class="badge ${t.type==='in'?'badge-blue':'badge-red'}">${t.type==='in'?'Masuk':'Keluar'}</span></td>
+                <td>${t.category}</td>
+                <td style="font-size:12px;color:var(--txt3);">${t.description||'-'}</td>
+                <td class="text-right font-bold" style="color:${t.type==='in'?'#3B82F6':'var(--red)'};">${t.type==='in'?'+':'-'}${formatRp(t.amount)}</td>
+                <td class="text-right" style="font-size:12px;color:var(--txt3);">${formatRp(t.balance_after)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+}
+
+function drawCharts() {
+  const salesCtx = document.getElementById('sales-chart');
+  if (salesCtx) new Chart(salesCtx, {
+    type: 'line',
+    data: {
+      labels: dailyData.map(d=>formatDate(d.date)),
+      datasets: [{
+        label: 'Omzet',
+        data: dailyData.map(d=>d.revenue),
+        borderColor: '#1D9E75',
+        backgroundColor: 'rgba(29,158,117,.08)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#1D9E75',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend:{display:false} },
+      scales: {
+        y: { beginAtZero:true, grid:{color:'#F0F2F0'}, ticks:{callback:v=>'Rp '+Number(v/1000).toFixed(0)+'k'} }
+      }
+    }
+  });
+
+  const payCtx = document.getElementById('payment-chart');
+  if (payCtx) new Chart(payCtx, {
+    type: 'doughnut',
+    data: {
+      labels: byPayment.map(p=>p.method.toUpperCase()),
+      datasets: [{ data: byPayment.map(p=>p.total), backgroundColor: payColors, borderWidth: 0 }]
+    },
+    options: { responsive:true, plugins:{ legend:{display:false} }, cutout:'65%' }
+  });
+}
+
+render();
+</script>
+</body>
+</html>

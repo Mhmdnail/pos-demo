@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Kasir — POS Coffee Shop</title>
+<link rel="stylesheet" href="shared.css"/>
+<style>
+.kasir-wrap { display:flex; height:calc(100vh - 50px - 29px); overflow:hidden; }
+
+/* Product panel */
+.product-panel { flex:1; display:flex; flex-direction:column; overflow:hidden; background:var(--bg3); }
+.panel-search { padding:12px 14px; background:var(--bg); border-bottom:1px solid var(--border); flex-shrink:0; }
+.search-box { display:flex; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:8px 12px; }
+.search-box .ti { font-size:16px; color:var(--txt3); }
+.search-box input { flex:1; border:none; background:none; font-size:13px; color:var(--txt); outline:none; font-family:inherit; }
+.search-box input::placeholder { color:var(--txt3); }
+
+.cat-bar { display:flex; gap:6px; padding:10px 14px; background:var(--bg); border-bottom:1px solid var(--border); overflow-x:auto; flex-shrink:0; }
+.cat-bar::-webkit-scrollbar { display:none; }
+.cat-btn { padding:5px 14px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid var(--border2); color:var(--txt2); background:var(--bg); white-space:nowrap; transition:.15s; font-family:inherit; }
+.cat-btn:hover { border-color:var(--brand-mid); color:var(--brand); }
+.cat-btn.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+
+.product-grid { flex:1; overflow-y:auto; padding:14px; display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:10px; align-content:start; }
+.prod-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-lg); padding:12px; cursor:pointer; transition:.2s; user-select:none; }
+.prod-card:hover { border-color:var(--brand-mid); transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,110,86,.1); }
+.prod-card:active { transform:translateY(0); }
+.prod-thumb { width:100%; aspect-ratio:1; border-radius:var(--radius); background:linear-gradient(135deg,var(--bg3),var(--bg4)); display:flex; align-items:center; justify-content:center; margin-bottom:9px; }
+.prod-thumb .ti { font-size:30px; color:var(--txt3); }
+.prod-name  { font-size:13px; font-weight:600; color:var(--txt); line-height:1.3; margin-bottom:2px; }
+.prod-cat   { font-size:11px; color:var(--txt3); margin-bottom:5px; }
+.prod-price { font-size:14px; font-weight:600; color:var(--brand); }
+
+/* Cart panel */
+.cart-panel { width:320px; display:flex; flex-direction:column; background:var(--bg); border-left:1px solid var(--border); flex-shrink:0; }
+.cart-header { padding:12px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.cart-title { font-size:14px; font-weight:600; color:var(--txt); }
+.order-toggle { display:flex; border:1px solid var(--border2); border-radius:var(--radius); overflow:hidden; }
+.ot-btn { padding:5px 12px; font-size:11px; font-weight:500; cursor:pointer; color:var(--txt2); background:var(--bg2); border:none; transition:.15s; font-family:inherit; }
+.ot-btn.active { background:var(--brand); color:#fff; }
+
+.cart-body { flex:1; overflow-y:auto; padding:4px 0; }
+.cart-empty { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--txt3); }
+.cart-empty .ti { font-size:40px; color:var(--border2); }
+.cart-empty span { font-size:13px; }
+.cart-item { display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--bg3); transition:.15s; }
+.cart-item:hover { background:var(--bg2); }
+.ci-info { flex:1; min-width:0; }
+.ci-name  { font-size:13px; font-weight:500; color:var(--txt); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ci-price { font-size:11px; color:var(--txt3); margin-top:1px; }
+.qty-ctrl { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+.qty-btn  { width:24px; height:24px; border-radius:7px; border:1px solid var(--border2); background:var(--bg2); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--txt); transition:.15s; font-family:inherit; }
+.qty-btn:hover { background:var(--brand-light); border-color:var(--brand-mid); color:var(--brand); }
+.qty-num  { font-size:13px; font-weight:600; min-width:18px; text-align:center; color:var(--txt); }
+.ci-total { font-size:13px; font-weight:600; color:var(--txt); min-width:62px; text-align:right; flex-shrink:0; }
+
+.cart-footer { border-top:1px solid var(--border); padding:12px 14px; flex-shrink:0; }
+.summary { margin-bottom:12px; }
+.s-row { display:flex; justify-content:space-between; font-size:12px; color:var(--txt2); margin-bottom:5px; }
+.s-total { display:flex; justify-content:space-between; font-size:16px; font-weight:600; color:var(--txt); padding-top:10px; border-top:1px solid var(--border); }
+.pay-methods { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+.pm-btn { display:flex; align-items:center; justify-content:center; gap:5px; padding:7px 8px; border:1px solid var(--border2); border-radius:var(--radius); font-size:12px; font-weight:500; color:var(--txt2); background:var(--bg2); cursor:pointer; transition:.15s; font-family:inherit; }
+.pm-btn.active { border-color:var(--brand); background:var(--brand-light); color:var(--brand-dark); font-weight:600; }
+.pay-btn { width:100%; padding:11px; border-radius:var(--radius); background:var(--brand); color:#fff; border:none; font-size:14px; font-weight:600; cursor:pointer; transition:.2s; display:flex; align-items:center; justify-content:center; gap:7px; font-family:inherit; }
+.pay-btn:hover:not(:disabled) { background:var(--brand-dark); }
+.pay-btn:disabled { background:var(--bg4); color:var(--txt3); cursor:not-allowed; }
+
+/* Modal pembayaran */
+.modal-box.pay-modal { width:420px; }
+.modal-summary { background:var(--bg2); border-radius:var(--radius); padding:12px 14px; margin-bottom:14px; border:1px solid var(--border); }
+.ms-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; color:var(--txt2); }
+.ms-total { display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:var(--txt); border-top:1px solid var(--border); padding-top:8px; margin-top:6px; }
+.change-ok  { background:var(--green-bg); color:var(--brand-dark); padding:8px 12px; border-radius:var(--radius); font-size:14px; margin-bottom:12px; font-weight:600; }
+.change-err { background:var(--red-bg); color:var(--red); padding:8px 12px; border-radius:var(--radius); font-size:13px; margin-bottom:12px; }
+.nominal-grid { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+
+/* Receipt modal */
+.receipt-box { background:var(--bg2); border-radius:var(--radius); padding:12px; margin-bottom:16px; }
+.receipt-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>
+buildShell('Kasir', 'kasir.html');
+
+const catIcons = {
+  'kopi':'ti-coffee','coffee':'ti-coffee','teh':'ti-cup','tea':'ti-cup',
+  'matcha':'ti-leaf','cokelat':'ti-mug','choc':'ti-mug',
+  'makanan':'ti-tools-kitchen-2','food':'ti-tools-kitchen-2',
+  'snack':'ti-cookie','minuman':'ti-droplet','non':'ti-cup',
+};
+function getCatIcon(name='') {
+  const n = name.toLowerCase();
+  for (const [k,v] of Object.entries(catIcons)) if(n.includes(k)) return v;
+  return 'ti-coffee';
+}
+
+// State
+let cart = [];
+let selectedCat = '';
+let orderType = 'dine_in';
+let payMethod = 'cash';
+let payAmount = 0;
+let lastOrder = null;
+
+const CATS = ['Semua', ...['Kopi','Non-Kopi','Makanan']];
+
+function render() {
+  const content = document.getElementById('page-content');
+  const products = DUMMY.products.filter(p => p.active && !p.is_bundle);
+  const filtered = products.filter(p =>
+    (selectedCat === '' || p.category_name === selectedCat)
+  );
+
+  const subtotal = cart.reduce((s,i) => s + i.price*i.qty, 0);
+
+  content.innerHTML = `
+  <div class="kasir-wrap">
+    <!-- Product Panel -->
+    <section class="product-panel">
+      <div class="panel-search">
+        <div class="search-box">
+          <i class="ti ti-search"></i>
+          <input type="text" placeholder="Cari menu atau SKU..." oninput="filterSearch(this.value)" />
+          <i class="ti ti-keyboard" style="font-size:14px;color:var(--txt3);"></i>
+        </div>
+      </div>
+      <div class="cat-bar">
+        ${CATS.map(c=>`<button class="cat-btn${selectedCat===(c==='Semua'?'':c)?' active':''}" onclick="setCat('${c==='Semua'?'':c}')">${c}</button>`).join('')}
+      </div>
+      <div class="product-grid">
+        ${filtered.map(p=>`
+          <div class="prod-card" onclick="addToCart(${p.id})">
+            <div class="prod-thumb"><i class="ti ${getCatIcon(p.category_name)}"></i></div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-cat">${p.category_name}</div>
+            <div class="prod-price">${formatRp(p.base_price)}</div>
+          </div>`).join('')}
+      </div>
+    </section>
+
+    <!-- Cart Panel -->
+    <aside class="cart-panel">
+      <div class="cart-header">
+        <span class="cart-title">Pesanan</span>
+        <div class="order-toggle">
+          <button class="ot-btn${orderType==='dine_in'?' active':''}" onclick="setOrderType('dine_in')">Dine in</button>
+          <button class="ot-btn${orderType==='takeaway'?' active':''}" onclick="setOrderType('takeaway')">Takeaway</button>
+        </div>
+      </div>
+      <div class="cart-body">
+        ${cart.length===0 ? `<div class="cart-empty"><i class="ti ti-shopping-cart"></i><span>Belum ada item dipilih</span></div>` :
+          cart.map((item,idx)=>`
+            <div class="cart-item">
+              <div class="ci-info">
+                <div class="ci-name">${item.name}</div>
+                <div class="ci-price">${formatRp(item.price)}</div>
+              </div>
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="updateQty(${idx},-1)">−</button>
+                <span class="qty-num">${item.qty}</span>
+                <button class="qty-btn" onclick="updateQty(${idx},1)">+</button>
+              </div>
+              <div class="ci-total">${formatRp(item.price*item.qty)}</div>
+            </div>`).join('')}
+      </div>
+      <div class="cart-footer">
+        <div class="summary">
+          <div class="s-row"><span>Subtotal</span><span>${formatRp(subtotal)}</span></div>
+          <div class="s-total"><span>Total</span><span>${formatRp(subtotal)}</span></div>
+        </div>
+        <div class="pay-methods">
+          ${[{v:'cash',i:'ti-cash',l:'Cash'},{v:'qris',i:'ti-qrcode',l:'QRIS'},{v:'edc',i:'ti-credit-card',l:'EDC'},{v:'ewallet',i:'ti-wallet',l:'E-Wallet'}]
+            .map(m=>`<button class="pm-btn${payMethod===m.v?' active':''}" onclick="setPay('${m.v}')"><i class="ti ${m.i}"></i>${m.l}</button>`).join('')}
+        </div>
+        <button class="pay-btn" ${cart.length===0?'disabled':''} onclick="openPayModal()">
+          <i class="ti ti-cash-register"></i>
+          ${cart.length===0 ? 'Pilih item terlebih dahulu' : `Bayar ${formatRp(subtotal)}`}
+        </button>
+      </div>
+    </aside>
+  </div>`;
+}
+
+function filterSearch(val) {
+  const cards = document.querySelectorAll('.prod-card');
+  cards.forEach(c => {
+    const name = c.querySelector('.prod-name').textContent.toLowerCase();
+    c.style.display = name.includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+function setCat(c) { selectedCat = c; render(); }
+function setOrderType(t) { orderType = t; render(); }
+function setPay(m) { payMethod = m; render(); }
+function addToCart(id) {
+  const p = DUMMY.products.find(x=>x.id===id);
+  const existing = cart.find(x=>x.id===id);
+  if (existing) existing.qty++;
+  else cart.push({id:p.id,name:p.name,price:p.base_price,qty:1});
+  render();
+}
+function updateQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx,1);
+  render();
+}
+
+// Payment modal
+function openPayModal() {
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  // Inject modal
+  const existing = document.getElementById('pay-modal');
+  if(existing) existing.remove();
+  const div = document.createElement('div');
+  div.className = 'modal-overlay';
+  div.id = 'pay-modal';
+  div.innerHTML = `
+    <div class="modal-box pay-modal">
+      <div class="modal-title">Proses Pembayaran</div>
+      <div class="modal-summary">
+        ${cart.map(i=>`<div class="ms-row"><span>${i.name} ×${i.qty}</span><span>${formatRp(i.price*i.qty)}</span></div>`).join('')}
+        <div class="ms-total"><span>Total</span><span style="color:var(--brand-mid);">${formatRp(subtotal)}</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Uang Diterima</label>
+        <input class="form-input" id="pay-input" type="number" min="${subtotal}" step="1000"
+          style="font-size:18px;font-weight:600;" value="${subtotal}"
+          oninput="updateChange(${subtotal})" />
+      </div>
+      <div id="change-info"></div>
+      <div class="nominal-grid">
+        ${[10000,20000,50000,100000,200000].filter(n=>n>=subtotal).slice(0,4).map(n=>`
+          <button class="btn btn-outline btn-sm" onclick="setPayAmount(${n},${subtotal})">${formatRp(n)}</button>`).join('')}
+        <button class="btn btn-outline btn-sm" onclick="setPayAmount(${subtotal},${subtotal})">Pas</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('pay-modal').remove()">Batal</button>
+        <button class="btn btn-primary" style="flex:1;" id="confirm-btn" onclick="confirmPay(${subtotal})">Konfirmasi</button>
+      </div>
+    </div>`;
+  document.body.appendChild(div);
+  updateChange(subtotal);
+}
+function updateChange(total) {
+  const val = parseFloat(document.getElementById('pay-input')?.value||0);
+  const info = document.getElementById('change-info');
+  const btn  = document.getElementById('confirm-btn');
+  if (!info) return;
+  if (val >= total) {
+    info.innerHTML = `<div class="change-ok">Kembalian: ${formatRp(val-total)}</div>`;
+    if(btn) btn.disabled = false;
+  } else if (val > 0) {
+    info.innerHTML = `<div class="change-err">Kurang: ${formatRp(total-val)}</div>`;
+    if(btn) btn.disabled = true;
+  } else {
+    info.innerHTML='';
+    if(btn) btn.disabled = false;
+  }
+}
+function setPayAmount(n, total) {
+  const inp = document.getElementById('pay-input');
+  if(inp) { inp.value = n; updateChange(total); }
+}
+function confirmPay(total) {
+  const paid = parseFloat(document.getElementById('pay-input').value||0);
+  document.getElementById('pay-modal').remove();
+  // Show receipt
+  const orderNum = 'ORD-' + Date.now().toString().slice(-6);
+  const div = document.createElement('div');
+  div.className = 'modal-overlay';
+  div.innerHTML = `
+    <div class="modal-box modal-sm" style="text-align:center;">
+      <i class="ti ti-circle-check" style="font-size:48px;color:var(--brand-mid);margin-bottom:8px;display:block;"></i>
+      <div style="font-size:18px;font-weight:700;">Pembayaran Berhasil!</div>
+      <div style="color:var(--txt3);font-size:13px;margin:4px 0 16px;">${orderNum}</div>
+      <div class="receipt-box">
+        <div class="receipt-row"><span>Total</span><span style="font-weight:600;">${formatRp(total)}</span></div>
+        <div class="receipt-row"><span>Dibayar</span><span>${formatRp(paid)}</span></div>
+        <div class="receipt-row" style="font-size:14px;font-weight:700;color:var(--brand-mid);">
+          <span>Kembalian</span><span>${formatRp(paid-total)}</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="this.closest('.modal-overlay').remove();clearCart()">
+        Order Baru
+      </button>
+    </div>`;
+  document.body.appendChild(div);
+}
+function clearCart() { cart=[]; render(); }
+
+render();
+</script>
+</body>
+</html>

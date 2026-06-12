@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Kategori — POS Coffee Shop</title>
+<link rel="stylesheet" href="shared.css"/>
+</head>
+<body>
+<script src="shared.js"></script>
+<script>
+buildShell('Kategori', 'categories.html');
+const content = document.getElementById('page-content');
+let outletFilter = '';
+
+function render() {
+  const filtered = DUMMY.categories.filter(c => !outletFilter || c.outlet_code === outletFilter);
+  const outlets  = [...new Set(DUMMY.categories.map(c=>JSON.stringify({code:c.outlet_code,name:c.outlet_name})))].map(s=>JSON.parse(s));
+
+  content.innerHTML = `
+  <div class="page-header">
+    <h1 class="page-title">Manajemen Kategori</h1>
+    <button class="btn btn-primary" onclick="openModal('cat-modal')">
+      <i class="ti ti-plus"></i> Tambah Kategori
+    </button>
+  </div>
+
+  <div style="background:var(--brand-light);border:1px solid var(--brand-dim);border-radius:8px;padding:10px 14px;margin-bottom:20px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--brand-dark);">
+    <i class="ti ti-lock" style="font-size:16px;"></i>
+    Halaman ini hanya bisa diakses oleh pengguna dengan peran <strong>Owner</strong>.
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:14px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border);">
+      <select class="form-select" style="width:220px;" onchange="outletFilter=this.value;render()">
+        <option value="">Semua Outlet</option>
+        ${outlets.map(o=>`<option value="${o.code}"${outletFilter===o.code?' selected':''}>${o.name}</option>`).join('')}
+      </select>
+      <span style="font-size:12px;color:var(--txt3);">${filtered.length} kategori</span>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Kode</th><th>Nama</th><th>Outlet</th><th>Urutan</th><th>Produk</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          ${filtered.map(c=>{
+            const prodCount = DUMMY.products.filter(p=>p.category_name===c.name&&p.active).length;
+            return `<tr style="${!c.active?'opacity:0.55;':''}">
+              <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${c.code}</code></td>
+              <td style="font-weight:500;">${c.name}</td>
+              <td style="font-size:12px;color:var(--txt3);">${c.outlet_name}</td>
+              <td style="text-align:center;font-weight:600;">${c.sort_order}</td>
+              <td>
+                <span class="badge badge-gray">${prodCount} produk</span>
+              </td>
+              <td><span class="badge ${c.active?'badge-green':'badge-red'}">${c.active?'Aktif':'Nonaktif'}</span></td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="openModal('cat-modal')">Edit</button>
+                  <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="openModal('delete-modal')">Hapus</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+          ${filtered.length===0?`<tr><td colspan="7" class="text-center text-muted" style="padding:40px;">Tidak ada kategori ditemukan</td></tr>`:''}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="cat-modal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-title">Tambah / Edit Kategori</div>
+      <div class="form-group">
+        <label class="form-label">Outlet Target *</label>
+        <select class="form-select">
+          <option>Cabang Dago (DGO)</option>
+          <option>Cabang Buah Batu (BBT)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Kategori *</label>
+        <input class="form-input" placeholder="Contoh: Kopi, Non-Kopi, Makanan" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Kode *</label>
+          <input class="form-input" placeholder="Contoh: KOP" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Urutan Tampil</label>
+          <input class="form-input" type="number" value="1" min="1" />
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <input type="checkbox" id="chk-cat-active" checked />
+        <label for="chk-cat-active" style="font-size:13px;cursor:pointer;">Kategori aktif</label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('cat-modal')">Batal</button>
+        <button class="btn btn-primary" onclick="alert('Kategori berhasil disimpan! (Demo)');closeModal('cat-modal')">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="delete-modal" style="display:none;">
+    <div class="modal-box modal-sm">
+      <div style="text-align:center;padding:8px 0;">
+        <i class="ti ti-trash" style="font-size:40px;color:var(--red);margin-bottom:10px;display:block;"></i>
+        <div style="font-size:16px;font-weight:600;margin-bottom:6px;">Hapus Kategori?</div>
+        <div style="font-size:13px;color:var(--txt3);margin-bottom:20px;">Aksi ini tidak dapat dibatalkan. Pastikan tidak ada produk yang menggunakan kategori ini.</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="closeModal('delete-modal')">Batal</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="alert('Kategori berhasil dihapus! (Demo)');closeModal('delete-modal')">Hapus</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>

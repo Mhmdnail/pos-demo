@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login — POS Coffee Shop</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+@keyframes spin { from{transform:rotate(0)}to{transform:rotate(360deg)} }
+
+.login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0A1810;
+  padding: 16px;
+}
+.login-card {
+  display: flex;
+  width: 780px;
+  min-height: 460px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.45);
+}
+.login-left {
+  width: 320px;
+  background: #0D1F1A;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 30px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.login-left::before {
+  content:''; position:absolute; top:-90px; right:-90px;
+  width:220px; height:220px; border-radius:50%;
+  background:rgba(29,158,117,.07);
+}
+.login-left::after {
+  content:''; position:absolute; bottom:-70px; left:-70px;
+  width:180px; height:180px; border-radius:50%;
+  background:rgba(29,158,117,.04);
+}
+.brand { position:relative; z-index:1; }
+.logo-mark {
+  width:46px; height:46px; border-radius:12px;
+  background:#1D9E75; display:flex; align-items:center;
+  justify-content:center; margin-bottom:16px;
+}
+.logo-mark .ti { font-size:24px; color:#fff; }
+.brand-name    { font-size:20px; font-weight:600; color:#E1F5EE; margin-bottom:6px; }
+.brand-tagline { font-size:13px; color:#4A7060; line-height:1.7; }
+.left-footer   { font-size:11px; color:#2E5040; position:relative; z-index:1; }
+
+.login-right {
+  flex:1; background:#fff; padding:40px 36px;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.greeting { font-size:22px; font-weight:600; color:#161C19; margin-bottom:4px; }
+.sub      { font-size:13px; color:#6B7A74; margin-bottom:28px; }
+
+.field-label { font-size:12px; font-weight:500; color:#4A5550; margin-bottom:6px; }
+.field-wrap  { position:relative; margin-bottom:16px; }
+.field-icon  { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:16px; color:#8A9490; pointer-events:none; }
+.field-input {
+  width:100%; padding:11px 11px 11px 36px;
+  border:1px solid #DDE3DE; border-radius:8px;
+  font-size:13px; color:#161C19; background:#FAFAFA;
+  font-family:'DM Sans',sans-serif; outline:none; transition:.2s;
+}
+.field-input:focus { border-color:#1D9E75; background:#fff; box-shadow:0 0 0 3px rgba(29,158,117,.1); }
+.field-input::placeholder { color:#B0BAB5; }
+.eye-toggle {
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer; color:#8A9490;
+  padding:4px; display:flex; align-items:center; transition:.15s;
+}
+.eye-toggle:hover { color:#0F6E56; }
+
+.error-box {
+  display:flex; align-items:center; gap:8px;
+  background:#FFF0F1; border:1px solid #F7C1C1;
+  border-radius:8px; padding:10px 12px; margin-bottom:14px;
+  font-size:12px; color:#A32D2D;
+}
+.submit-btn {
+  width:100%; padding:12px; border-radius:8px;
+  background:#0F6E56; color:#fff; border:none;
+  font-size:14px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  gap:8px; font-family:'DM Sans',sans-serif; transition:.2s;
+}
+.submit-btn:hover { background:#085041; }
+
+.demo-btn {
+  width:100%; padding:10px; border-radius:8px; margin-top:10px;
+  background: linear-gradient(135deg, #1D9E75, #0F6E56);
+  color:#fff; border:2px dashed rgba(255,255,255,.4);
+  font-size:13px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  gap:8px; font-family:'DM Sans',sans-serif; transition:.2s;
+  letter-spacing:.2px;
+}
+.demo-btn:hover { opacity:.9; }
+
+.divider { display:flex; align-items:center; gap:10px; margin:14px 0; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:#EEF0EE; }
+.divider span { font-size:11px; color:#B0BAB5; white-space:nowrap; }
+
+.form-footer {
+  margin-top:20px; padding-top:14px; border-top:1px solid #EEF0EE;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-text   { font-size:11px; color:#B0BAB5; }
+.version-badge { font-size:10px; padding:3px 8px; border-radius:10px; background:#F0F2F0; color:#8A9490; border:1px solid #DDE3DE; }
+
+@media(max-width:640px){
+  .login-card { flex-direction:column; width:100%; }
+  .login-left { width:100%; min-height:160px; padding:24px; }
+}
+</style>
+</head>
+<body>
+<div class="login-shell">
+  <div class="login-card">
+
+    <!-- Left panel -->
+    <div class="login-left">
+      <div class="brand">
+        <div class="logo-mark"><i class="ti ti-leaf"></i></div>
+        <div class="brand-name">POS Coffee Shop</div>
+        <div class="brand-tagline">Sistem kasir terintegrasi untuk operasional harian yang efisien dan akurat.</div>
+      </div>
+      <div class="left-footer">© 2025 PT Maju Bersama</div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="login-right">
+      <div class="greeting">Selamat datang</div>
+      <div class="sub">Masuk ke akun Anda untuk memulai shift</div>
+
+      <div class="field-label">Username</div>
+      <div class="field-wrap">
+        <i class="ti ti-user field-icon"></i>
+        <input id="inp-user" class="field-input" type="text" placeholder="Masukkan username" />
+      </div>
+
+      <div class="field-label">Password</div>
+      <div class="field-wrap">
+        <i class="ti ti-lock field-icon"></i>
+        <input id="inp-pass" class="field-input" type="password" placeholder="Masukkan password" />
+        <button class="eye-toggle" onclick="togglePw()"><i class="ti ti-eye" id="eye-icon"></i></button>
+      </div>
+
+      <div style="text-align:right;margin-top:-8px;margin-bottom:20px;">
+        <a href="#" style="font-size:12px;color:#8A9490;text-decoration:none;">Lupa password?</a>
+      </div>
+
+      <div id="error-box" class="error-box" style="display:none;">
+        <i class="ti ti-alert-circle"></i>
+        <span id="error-msg">Username atau password salah.</span>
+      </div>
+
+      <button class="submit-btn" onclick="doLogin()">
+        <i class="ti ti-login"></i> Masuk
+      </button>
+
+      <div class="divider"><span>atau akses cepat</span></div>
+
+      <button class="demo-btn" onclick="demoLogin()">
+        <i class="ti ti-bolt"></i> Demo Login — Masuk sebagai Admin
+      </button>
+
+      <div class="form-footer">
+        <span class="footer-text">Butuh bantuan? Hubungi admin sistem</span>
+        <span class="version-badge">v2.4.1</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePw() {
+  const inp = document.getElementById('inp-pass');
+  const ico = document.getElementById('eye-icon');
+  if (inp.type === 'password') { inp.type='text'; ico.className='ti ti-eye-off'; }
+  else { inp.type='password'; ico.className='ti ti-eye'; }
+}
+function doLogin() {
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value;
+  const eb = document.getElementById('error-box');
+  if (!u || !p) {
+    document.getElementById('error-msg').textContent = 'Username dan password wajib diisi.';
+    eb.style.display = 'flex'; return;
+  }
+  if (u === 'admin' && p === 'admin') { window.location.href = 'kasir.html'; return; }
+  document.getElementById('error-msg').textContent = 'Username atau password salah. (Hint: admin / admin)';
+  eb.style.display = 'flex';
+}
+function demoLogin() {
+  window.location.href = 'kasir.html';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>
