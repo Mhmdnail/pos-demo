@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Riwayat Order — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) {
+  .filter-row { flex-direction: column !important; }
+  .filter-row input, .filter-row select { width: 100% !important; }
+  .hide-sm { display: none !important; }
+  .order-number-col { max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
+}
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
 <script>
 buildShell('Riwayat Order', 'orders.html');
-
 const content = document.getElementById('page-content');
 
 function formatTime(str) {
@@ -18,7 +25,7 @@ function formatTime(str) {
 }
 
 let statusFilter = '';
-let detailOrder = null;
+let detailOrder  = null;
 
 function render() {
   const orders = DUMMY.orders.filter(o => !statusFilter ||
@@ -31,15 +38,6 @@ function render() {
   content.innerHTML = `
   <div class="page-header">
     <h1 class="page-title">Riwayat Order</h1>
-    <div style="display:flex;gap:8px;">
-      <input type="date" class="form-input" style="width:160px;" value="2025-06-11" />
-      <select class="form-select" style="width:160px;" onchange="statusFilter=this.value;render()">
-        <option value="">Semua Status</option>
-        <option value="completed">Selesai</option>
-        <option value="pending">Pending</option>
-        <option value="cancelled">Dibatalkan</option>
-      </select>
-    </div>
   </div>
 
   <div class="summary-grid summary-grid-4">
@@ -62,52 +60,64 @@ function render() {
   </div>
 
   <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);" class="filter-row">
+      <input type="date" class="form-input" style="width:160px;" value="2025-06-11"/>
+      <select class="form-select" style="width:180px;" onchange="statusFilter=this.value;render()">
+        <option value="">Semua Status</option>
+        <option value="completed">Selesai</option>
+        <option value="pending">Pending</option>
+        <option value="cancelled">Dibatalkan</option>
+      </select>
+    </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
-            <th>No. Order</th><th>Kasir</th><th>Tipe</th>
-            <th class="text-right">Total</th><th class="text-right">Diskon</th>
-            <th>Bayar</th><th>Status</th><th>Waktu</th><th></th>
+            <th>No. Order</th>
+            <th class="hide-sm">Kasir</th>
+            <th>Tipe</th>
+            <th class="text-right">Total</th>
+            <th class="hide-sm">Bayar</th>
+            <th>Status</th>
+            <th class="hide-sm">Waktu</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
           ${orders.map(o=>`
           <tr>
-            <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${o.order_number}</code></td>
-            <td style="color:var(--txt3);font-size:12px;">${o.cashier_name}</td>
-            <td><span class="badge badge-gray" style="font-size:11px;">${o.order_type==='dine_in'?'Dine In':'Takeaway'}</span></td>
-            <td class="text-right font-bold">${formatRp(o.grand_total)}</td>
-            <td class="text-right" style="color:var(--amber);">${o.discount_total>0?formatRp(o.discount_total):'-'}</td>
+            <td class="order-number-col">
+              <code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${o.order_number}</code>
+            </td>
+            <td class="hide-sm" style="color:var(--txt3);font-size:12px;">${o.cashier_name}</td>
             <td>
+              <span class="badge badge-gray" style="font-size:11px;">
+                ${o.order_type==='dine_in'?'Dine In':'Takeaway'}
+              </span>
+            </td>
+            <td class="text-right font-bold">${formatRp(o.grand_total)}</td>
+            <td class="hide-sm">
               <span class="badge ${o.payment_status==='paid'?'badge-green':o.payment_status==='unpaid'?'badge-amber':'badge-red'}">
                 ${o.payment_status==='paid'?'Lunas':o.payment_status==='unpaid'?'Belum':'Refund'}
               </span>
             </td>
             <td>
-              <span class="badge ${o.status==='completed'?'badge-green':o.status==='pending'||o.status==='preparing'?'badge-amber':'badge-red'}">
-                ${o.status==='completed'?'Selesai':o.status==='pending'?'Pending':o.status==='preparing'?'Diproses':'Batal'}
+              <span class="badge ${o.status==='completed'?'badge-green':o.status==='pending'?'badge-amber':'badge-red'}">
+                ${o.status==='completed'?'Selesai':o.status==='pending'?'Pending':'Batal'}
               </span>
             </td>
-            <td style="font-size:12px;color:var(--txt3);">${formatTime(o.created_at)}</td>
+            <td class="hide-sm" style="font-size:12px;color:var(--txt3);">${formatTime(o.created_at)}</td>
             <td><button class="btn btn-outline btn-sm" onclick="showDetail(${o.id})">Detail</button></td>
           </tr>`).join('')}
-          ${orders.length===0?`<tr><td colspan="9" class="text-center text-muted" style="padding:40px;">Tidak ada order</td></tr>`:''}
+          ${orders.length===0?`<tr><td colspan="8" class="text-center text-muted" style="padding:40px;">Tidak ada order</td></tr>`:''}
         </tbody>
       </table>
     </div>
   </div>`;
-
-  // Re-render detail if open
-  if (detailOrder) renderDetail();
 }
 
 function showDetail(id) {
   detailOrder = DUMMY.orders.find(o=>o.id===id);
-  renderDetail();
-}
-
-function renderDetail() {
   const o = detailOrder;
   const existing = document.getElementById('detail-modal');
   if(existing) existing.remove();
@@ -118,7 +128,7 @@ function renderDetail() {
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <div style="font-weight:600;font-size:15px;">${o.order_number}</div>
-        <button class="btn btn-outline btn-sm" onclick="detailOrder=null;document.getElementById('detail-modal').remove()">Tutup</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('detail-modal').remove()">Tutup</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;">
         <div style="font-size:12px;color:var(--txt3);">Kasir: <strong style="color:var(--txt);">${o.cashier_name}</strong></div>
@@ -126,21 +136,25 @@ function renderDetail() {
         <div style="font-size:12px;color:var(--txt3);">Waktu: <strong style="color:var(--txt);">${formatDateTime(o.created_at)}</strong></div>
         <div style="font-size:12px;color:var(--txt3);">Status: <span class="badge ${o.payment_status==='paid'?'badge-green':'badge-amber'}">${o.payment_status==='paid'?'Lunas':'Belum Bayar'}</span></div>
       </div>
-      <table class="table" style="margin-bottom:12px;">
-        <thead><tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Harga</th><th class="text-right">Subtotal</th></tr></thead>
-        <tbody>
-          ${o.items.map(i=>`
-          <tr>
-            <td>${i.name_snapshot}</td>
-            <td class="text-right">${i.qty}</td>
-            <td class="text-right">${formatRp(i.unit_price)}</td>
-            <td class="text-right font-bold">${formatRp(i.subtotal)}</td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
+      <div class="table-wrap" style="margin-bottom:12px;">
+        <table class="table">
+          <thead><tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Harga</th><th class="text-right">Subtotal</th></tr></thead>
+          <tbody>
+            ${o.items.map(i=>`
+            <tr>
+              <td>${i.name_snapshot}</td>
+              <td class="text-right">${i.qty}</td>
+              <td class="text-right">${formatRp(i.unit_price)}</td>
+              <td class="text-right font-bold">${formatRp(i.subtotal)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
       <div style="background:var(--bg2);border-radius:var(--radius);padding:12px;">
         ${o.discount_total>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--brand);margin-bottom:4px;"><span>Diskon</span><span>-${formatRp(o.discount_total)}</span></div>`:''}
-        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;"><span>Total</span><span style="color:var(--brand-mid);">${formatRp(o.grand_total)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;">
+          <span>Total</span><span style="color:var(--brand-mid);">${formatRp(o.grand_total)}</span>
+        </div>
       </div>
     </div>`;
   document.body.appendChild(div);

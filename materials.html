@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Bahan Baku — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) { .hide-sm { display:none !important; } }
+@media (max-width: 500px) { .modal-grid-2 { grid-template-columns: 1fr !important; } }
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
@@ -14,8 +18,10 @@ const content = document.getElementById('page-content');
 let searchVal = '';
 
 function render() {
-  const lowStock = DUMMY.materials.filter(m => parseFloat(m.stock_qty) <= parseFloat(m.min_stock));
-  const filtered = DUMMY.materials.filter(m => !searchVal || m.name.toLowerCase().includes(searchVal.toLowerCase()) || m.code.toLowerCase().includes(searchVal.toLowerCase()));
+  const lowStock = DUMMY.materials.filter(m=>parseFloat(m.stock_qty)<=parseFloat(m.min_stock));
+  const filtered = DUMMY.materials.filter(m=>!searchVal ||
+    m.name.toLowerCase().includes(searchVal.toLowerCase()) ||
+    m.code.toLowerCase().includes(searchVal.toLowerCase()));
 
   content.innerHTML = `
   <div class="page-header">
@@ -26,36 +32,48 @@ function render() {
   </div>
 
   ${lowStock.length ? `
-  <div style="background:var(--amber-bg);border:1px solid #F59E0B;border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+  <div style="background:var(--amber-bg);border:1px solid #F59E0B;border-radius:8px;padding:11px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
     <i class="ti ti-alert-triangle" style="font-size:18px;color:var(--amber);flex-shrink:0;"></i>
     <span style="font-size:13px;color:#92400E;">
-      <strong>${lowStock.length} bahan</strong> hampir habis: ${lowStock.slice(0,3).map(m=>m.name).join(', ')}${lowStock.length>3?'...':''}
+      <strong>${lowStock.length} bahan</strong> hampir habis:
+      ${lowStock.slice(0,3).map(m=>m.name).join(', ')}${lowStock.length>3?'…':''}
     </span>
   </div>` : ''}
 
   <div class="card" style="padding:0;overflow:hidden;">
-    <div style="padding:14px 16px;border-bottom:1px solid var(--border);">
-      <input class="form-input" style="width:280px;" placeholder="Cari bahan baku..." value="${searchVal}" oninput="searchVal=this.value;render()" />
+    <div style="padding:12px 14px;border-bottom:1px solid var(--border);">
+      <input class="form-input" style="max-width:280px;width:100%;" placeholder="Cari bahan baku..."
+        value="${searchVal}" oninput="searchVal=this.value;render()"/>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>Kode</th><th>Nama</th><th>Satuan</th><th class="text-right">Stok</th><th class="text-right">Min Stok</th><th class="text-right">HPP/Unit</th><th>Status</th><th></th></tr>
+          <tr>
+            <th class="hide-sm">Kode</th><th>Nama</th><th>Satuan</th>
+            <th class="text-right">Stok</th>
+            <th class="text-right hide-sm">Min Stok</th>
+            <th class="text-right hide-sm">HPP/Unit</th>
+            <th>Status</th><th></th>
+          </tr>
         </thead>
         <tbody>
           ${filtered.map(m=>{
             const isLow = parseFloat(m.stock_qty) <= parseFloat(m.min_stock);
             return `<tr>
-              <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${m.code}</code></td>
+              <td class="hide-sm"><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${m.code}</code></td>
               <td style="font-weight:500;">${m.name}</td>
               <td style="color:var(--txt3);">${m.unit}</td>
-              <td class="text-right" style="font-weight:600;color:${isLow?'var(--red)':'var(--brand-mid)'};">${parseFloat(m.stock_qty).toFixed(2)}</td>
-              <td class="text-right" style="color:var(--txt3);">${parseFloat(m.min_stock).toFixed(2)}</td>
-              <td class="text-right">${formatRp(m.cost_per_unit)}</td>
+              <td class="text-right" style="font-weight:600;color:${isLow?'var(--red)':'var(--brand-mid)'};">
+                ${parseFloat(m.stock_qty).toLocaleString('id-ID')}
+              </td>
+              <td class="text-right hide-sm" style="color:var(--txt3);">${parseFloat(m.min_stock).toLocaleString('id-ID')}</td>
+              <td class="text-right hide-sm">${formatRp(m.cost_per_unit)}</td>
               <td><span class="badge ${isLow?'badge-red':'badge-green'}">${isLow?'Rendah':'Aman'}</span></td>
-              <td style="display:flex;gap:6px;">
-                <button class="btn btn-outline btn-sm" onclick="openModal('material-modal')">Edit</button>
-                <button class="btn btn-outline btn-sm" onclick="openModal('adjust-modal')">Adjust</button>
+              <td>
+                <div style="display:flex;gap:5px;">
+                  <button class="btn btn-outline btn-sm" onclick="openModal('material-modal')">Edit</button>
+                  <button class="btn btn-outline btn-sm" onclick="openModal('adjust-modal')">Adjust</button>
+                </div>
               </td>
             </tr>`;
           }).join('')}
@@ -75,33 +93,33 @@ function render() {
       </div>
       <div class="form-group">
         <label class="form-label">Nama Bahan *</label>
-        <input class="form-input" placeholder="Contoh: Biji Kopi Arabika" />
+        <input class="form-input" placeholder="Contoh: Biji Kopi Arabika"/>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="modal-grid-2">
         <div class="form-group">
           <label class="form-label">Satuan *</label>
           <select class="form-select"><option>gram</option><option>ml</option><option>pcs</option><option>kg</option><option>liter</option></select>
         </div>
         <div class="form-group">
           <label class="form-label">Kode</label>
-          <input class="form-input" placeholder="Auto-generate" />
+          <input class="form-input" placeholder="Auto-generate"/>
         </div>
         <div class="form-group">
           <label class="form-label">Stok Awal</label>
-          <input class="form-input" type="number" placeholder="0" />
+          <input class="form-input" type="number" placeholder="0"/>
         </div>
         <div class="form-group">
           <label class="form-label">Minimum Stok</label>
-          <input class="form-input" type="number" placeholder="0" />
+          <input class="form-input" type="number" placeholder="0"/>
         </div>
         <div class="form-group">
           <label class="form-label">HPP per Unit (Rp)</label>
-          <input class="form-input" type="number" placeholder="0" />
+          <input class="form-input" type="number" placeholder="0"/>
         </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('material-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Bahan berhasil disimpan! (Demo)');closeModal('material-modal')">Simpan</button>
+        <button class="btn btn-primary" onclick="alert('Bahan disimpan! (Demo)');closeModal('material-modal')">Simpan</button>
       </div>
     </div>
   </div>
@@ -111,20 +129,24 @@ function render() {
     <div class="modal-box modal-sm">
       <div class="modal-title">Adjustment Stok</div>
       <div class="form-group">
-        <label class="form-label">Tipe Adjustment</label>
-        <select class="form-select"><option value="add">Tambah Stok (+)</option><option value="sub">Kurangi Stok (–)</option><option value="set">Set Stok (=)</option></select>
+        <label class="form-label">Tipe</label>
+        <select class="form-select">
+          <option value="add">Tambah Stok (+)</option>
+          <option value="sub">Kurangi Stok (–)</option>
+          <option value="set">Set Stok (=)</option>
+        </select>
       </div>
       <div class="form-group">
         <label class="form-label">Jumlah</label>
-        <input class="form-input" type="number" placeholder="0" />
+        <input class="form-input" type="number" placeholder="0"/>
       </div>
       <div class="form-group">
         <label class="form-label">Keterangan</label>
-        <input class="form-input" placeholder="Alasan adjustment..." />
+        <input class="form-input" placeholder="Alasan adjustment..."/>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('adjust-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Stok berhasil diubah! (Demo)');closeModal('adjust-modal')">Simpan</button>
+        <button class="btn btn-primary" onclick="alert('Stok diubah! (Demo)');closeModal('adjust-modal')">Simpan</button>
       </div>
     </div>
   </div>`;

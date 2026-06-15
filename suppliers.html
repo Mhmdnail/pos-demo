@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Supplier — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) { .hide-sm { display:none !important; } }
+@media (max-width: 500px) { .modal-grid-2 { grid-template-columns: 1fr !important; } }
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
@@ -30,144 +34,126 @@ function render() {
     </button>
   </div>
 
-  <div class="summary-grid summary-grid-3" style="margin-bottom:20px;">
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Total Supplier</div>
-      <div class="stat-value">${DUMMY.suppliers.length}</div>
-    </div>
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Aktif</div>
-      <div class="stat-value" style="color:var(--brand-mid);">${DUMMY.suppliers.filter(s=>s.active).length}</div>
-    </div>
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Nonaktif</div>
-      <div class="stat-value" style="color:var(--red);">${DUMMY.suppliers.filter(s=>!s.active).length}</div>
-    </div>
+  <div class="summary-grid summary-grid-3">
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Total Supplier</div><div class="stat-value">${DUMMY.suppliers.length}</div></div>
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Aktif</div><div class="stat-value" style="color:var(--brand-mid);">${DUMMY.suppliers.filter(s=>s.active).length}</div></div>
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Nonaktif</div><div class="stat-value" style="color:var(--red);">${DUMMY.suppliers.filter(s=>!s.active).length}</div></div>
   </div>
 
   <div class="card" style="padding:0;overflow:hidden;">
-    <div style="padding:14px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;">
-      <input class="form-input" style="width:260px;" placeholder="Cari supplier..." value="${searchVal}" oninput="searchVal=this.value;render()" />
+    <div style="padding:12px 14px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+      <input class="form-input" style="max-width:260px;width:100%;" placeholder="Cari supplier..."
+        value="${searchVal}" oninput="searchVal=this.value;render()"/>
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;background:#FEF3C7;border:1px solid #F59E0B;padding:6px 12px;border-radius:6px;white-space:nowrap;">
-        <input type="checkbox" ${showInactive?'checked':''} onchange="showInactive=this.checked;render()" />
+        <input type="checkbox" ${showInactive?'checked':''} onchange="showInactive=this.checked;render()"/>
         Tampilkan nonaktif
       </label>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>Kode</th><th>Nama Supplier</th><th>PIC</th><th>Telepon</th><th>Email</th><th>Bank</th><th>Status</th><th></th></tr>
+          <tr>
+            <th>Supplier</th>
+            <th class="hide-sm">PIC</th>
+            <th class="hide-sm">Telepon</th>
+            <th class="hide-sm">Bank</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody>
           ${filtered.map(s=>`
           <tr style="${!s.active?'opacity:0.55;':''}">
-            <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${s.code}</code></td>
-            <td style="font-weight:500;">${s.name}</td>
-            <td style="color:var(--txt3);">${s.contact_name}</td>
-            <td style="font-size:12px;">${s.phone||'-'}</td>
-            <td style="font-size:12px;color:var(--txt3);">${s.email||'-'}</td>
-            <td style="font-size:12px;">
+            <td>
+              <div style="font-weight:500;">${s.name}</div>
+              <div style="font-size:11px;color:var(--txt3);">${s.code}</div>
+            </td>
+            <td class="hide-sm" style="color:var(--txt3);">${s.contact_name}</td>
+            <td class="hide-sm" style="font-size:12px;">${s.phone||'—'}</td>
+            <td class="hide-sm" style="font-size:12px;">
               ${s.bank_name
-                ? `<div style="font-weight:500;">${s.bank_name}</div><div style="font-size:11px;color:var(--txt3);">${s.bank_account}</div>`
-                : '<span style="color:var(--txt3);">-</span>'}
+                ? `<div style="font-weight:500;">${s.bank_name}</div>
+                   <div style="font-size:11px;color:var(--txt3);">${s.bank_account}</div>`
+                : '—'}
             </td>
             <td><span class="badge ${s.active?'badge-green':'badge-red'}">${s.active?'Aktif':'Nonaktif'}</span></td>
             <td>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:5px;">
                 <button class="btn btn-outline btn-sm" onclick="openModal('supplier-modal')">Edit</button>
                 <button class="btn btn-outline btn-sm" onclick="openModal('supplier-detail-modal')">Detail</button>
               </div>
             </td>
           </tr>`).join('')}
-          ${filtered.length===0?`<tr><td colspan="8" class="text-center text-muted" style="padding:40px;">Tidak ada supplier ditemukan</td></tr>`:''}
+          ${filtered.length===0?`<tr><td colspan="6" class="text-center text-muted" style="padding:40px;">Tidak ada supplier</td></tr>`:''}
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal Tambah/Edit Supplier -->
+  <!-- Modal Tambah/Edit -->
   <div class="modal-overlay" id="supplier-modal" style="display:none;">
     <div class="modal-box modal-lg">
       <div class="modal-title">Tambah / Edit Supplier</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="modal-grid-2">
         <div class="form-group" style="grid-column:1/-1;">
-          <label class="form-label">Nama Perusahaan / Supplier *</label>
-          <input class="form-input" placeholder="Contoh: PT Kopi Nusantara" />
+          <label class="form-label">Nama Perusahaan *</label>
+          <input class="form-input" placeholder="Contoh: PT Kopi Nusantara"/>
         </div>
         <div class="form-group">
           <label class="form-label">Nama PIC *</label>
-          <input class="form-input" placeholder="Nama kontak person" />
+          <input class="form-input" placeholder="Nama kontak"/>
         </div>
         <div class="form-group">
           <label class="form-label">Kode Supplier</label>
-          <input class="form-input" placeholder="Auto-generate jika kosong" />
+          <input class="form-input" placeholder="Auto-generate"/>
         </div>
         <div class="form-group">
-          <label class="form-label">Nomor Telepon</label>
-          <input class="form-input" type="tel" placeholder="0812-xxxx-xxxx" />
+          <label class="form-label">Telepon</label>
+          <input class="form-input" type="tel" placeholder="0812-xxxx-xxxx"/>
         </div>
         <div class="form-group">
           <label class="form-label">Email</label>
-          <input class="form-input" type="email" placeholder="email@contoh.com" />
+          <input class="form-input" type="email" placeholder="email@contoh.com"/>
         </div>
         <div class="form-group">
           <label class="form-label">Nama Bank</label>
           <select class="form-select">
-            <option value="">-- Pilih Bank --</option>
+            <option value="">— Pilih Bank —</option>
             <option>BCA</option><option>Mandiri</option><option>BRI</option>
-            <option>BNI</option><option>BSI</option><option>CIMB Niaga</option>
+            <option>BNI</option><option>BSI</option>
           </select>
         </div>
         <div class="form-group">
           <label class="form-label">Nomor Rekening</label>
-          <input class="form-input" placeholder="0000000000" />
+          <input class="form-input" placeholder="0000000000"/>
         </div>
         <div class="form-group" style="grid-column:1/-1;">
           <label class="form-label">Alamat</label>
-          <textarea class="form-input" placeholder="Alamat lengkap supplier..."></textarea>
+          <textarea class="form-input" placeholder="Alamat lengkap..."></textarea>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-        <input type="checkbox" id="chk-sup-active" checked />
-        <label for="chk-sup-active" style="font-size:13px;cursor:pointer;">Supplier aktif</label>
-      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px;">
+        <input type="checkbox" checked/> Supplier aktif
+      </label>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('supplier-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Supplier berhasil disimpan! (Demo)');closeModal('supplier-modal')">Simpan</button>
+        <button class="btn btn-primary" onclick="alert('Supplier disimpan! (Demo)');closeModal('supplier-modal')">Simpan</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Detail Supplier -->
+  <!-- Modal Detail -->
   <div class="modal-overlay" id="supplier-detail-modal" style="display:none;">
     <div class="modal-box">
       <div class="modal-title">Detail Supplier — PT Kopi Nusantara</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-        ${[
-          ['Kode','SUP-002'],['Nama','PT Kopi Nusantara'],
-          ['PIC','Bu Rossa'],['Telepon','0821-9876-5432'],
-          ['Email','rossa@kopinus.id'],['Bank','Mandiri — 0987654321'],
-          ['Status','<span class="badge badge-green">Aktif</span>'],['Total PO','2'],
-        ].map(([l,v])=>`
-          <div>
-            <div style="font-size:11px;color:var(--txt3);margin-bottom:2px;">${l}</div>
-            <div style="font-size:13px;font-weight:500;">${v}</div>
-          </div>`).join('')}
-      </div>
-      <div style="margin-bottom:16px;">
-        <div style="font-size:11px;color:var(--txt3);margin-bottom:6px;">Purchase Order Terbaru</div>
-        <table class="table">
-          <thead><tr><th>No. PO</th><th>Tanggal</th><th class="text-right">Total</th><th>Status</th></tr></thead>
-          <tbody>
-            ${DUMMY.purchaseOrders.filter(p=>p.supplier_name==='PT Kopi Nusantara').map(p=>`
-              <tr>
-                <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${p.po_number}</code></td>
-                <td style="font-size:12px;">${formatDate(p.order_date)}</td>
-                <td class="text-right font-bold">${formatRp(p.total_amount)}</td>
-                <td><span class="badge ${p.status==='received'?'badge-green':p.status==='ordered'?'badge-amber':p.status==='cancelled'?'badge-red':'badge-gray'}">${p.status==='received'?'Diterima':p.status==='ordered'?'Dipesan':p.status==='cancelled'?'Batal':'Draft'}</span></td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" class="modal-grid-2">
+        ${[['Kode','SUP-002'],['Nama','PT Kopi Nusantara'],['PIC','Bu Rossa'],['Telepon','0821-9876-5432'],
+           ['Email','rossa@kopinus.id'],['Bank','Mandiri — 0987654321'],
+           ['Status','<span class="badge badge-green">Aktif</span>'],['Total PO','2'],
+        ].map(([l,v])=>`<div>
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:2px;">${l}</div>
+          <div style="font-size:13px;font-weight:500;">${v}</div>
+        </div>`).join('')}
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('supplier-detail-modal')">Tutup</button>

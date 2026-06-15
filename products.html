@@ -5,20 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Produk — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) {
+  .filter-bar { flex-direction: column !important; }
+  .filter-bar input, .filter-bar select, .filter-bar label { width: 100% !important; }
+  .hide-sm { display: none !important; }
+}
+@media (max-width: 500px) {
+  .modal-grid-2 { grid-template-columns: 1fr !important; }
+}
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
 <script>
 buildShell('Produk', 'products.html');
 const content = document.getElementById('page-content');
-
 let searchVal = '', catFilter = '', showInactive = false;
 
 function render() {
   let filtered = DUMMY.products.filter(p => {
     if (!showInactive && !p.active) return false;
     if (catFilter && p.category_name !== catFilter) return false;
-    if (searchVal && !p.name.toLowerCase().includes(searchVal.toLowerCase()) && !p.code.toLowerCase().includes(searchVal.toLowerCase())) return false;
+    if (searchVal && !p.name.toLowerCase().includes(searchVal.toLowerCase()) &&
+        !p.code.toLowerCase().includes(searchVal.toLowerCase())) return false;
     return true;
   });
   const inactiveCount = DUMMY.products.filter(p=>!p.active).length;
@@ -30,38 +40,47 @@ function render() {
       <i class="ti ti-plus"></i> Tambah Produk
     </button>
   </div>
+
   <div class="card" style="padding:0;overflow:hidden;">
-    <div style="padding:14px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);">
-      <input class="form-input" style="width:220px;" placeholder="Cari produk..." value="${searchVal}" oninput="searchVal=this.value;render()" />
-      <select class="form-select" style="width:190px;" onchange="catFilter=this.value;render()">
+    <div style="padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);" class="filter-bar">
+      <input class="form-input" style="width:220px;" placeholder="Cari produk atau kode..."
+        value="${searchVal}" oninput="searchVal=this.value;render()"/>
+      <select class="form-select" style="width:180px;" onchange="catFilter=this.value;render()">
         <option value="">Semua Kategori</option>
         ${['Kopi','Non-Kopi','Makanan'].map(c=>`<option value="${c}"${catFilter===c?' selected':''}>${c}</option>`).join('')}
       </select>
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;background:#FEF3C7;border:1px solid #F59E0B;padding:6px 12px;border-radius:6px;white-space:nowrap;">
-        <input type="checkbox" ${showInactive?'checked':''} onchange="showInactive=this.checked;render()" />
+        <input type="checkbox" ${showInactive?'checked':''} onchange="showInactive=this.checked;render()"/>
         Tampilkan nonaktif
       </label>
-      <span style="font-size:12px;color:var(--txt3);margin-left:auto;">${filtered.length} produk
-        ${!showInactive && inactiveCount > 0 ? `· <span style="color:var(--amber);">${inactiveCount} nonaktif tersembunyi</span>` : ''}
+      <span style="font-size:12px;color:var(--txt3);margin-left:auto;">
+        ${filtered.length} produk
+        ${!showInactive && inactiveCount > 0 ? `· <span style="color:var(--amber);">${inactiveCount} nonaktif</span>` : ''}
       </span>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>Kode</th><th>Nama</th><th>Kategori</th><th class="text-right">Harga</th><th>BOM</th><th>Status</th><th></th></tr>
+          <tr>
+            <th>Kode</th><th>Nama</th>
+            <th class="hide-sm">Kategori</th>
+            <th class="text-right">Harga</th>
+            <th class="hide-sm">BOM</th>
+            <th>Status</th><th></th>
+          </tr>
         </thead>
         <tbody>
           ${filtered.map(p=>`
           <tr style="${!p.active?'opacity:0.55;background:#FFF9F0;':''}">
             <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${p.code}</code></td>
             <td style="font-weight:500;">${p.name}</td>
-            <td style="color:var(--txt3);">${p.category_name}</td>
+            <td class="hide-sm" style="color:var(--txt3);">${p.category_name}</td>
             <td class="text-right font-bold">${formatRp(p.base_price)}</td>
-            <td><span class="badge ${p.has_bom?'badge-green':'badge-gray'}">${p.has_bom?'Ya':'-'}</span></td>
+            <td class="hide-sm"><span class="badge ${p.has_bom?'badge-green':'badge-gray'}">${p.has_bom?'Ya':'-'}</span></td>
             <td><span class="badge ${p.active?'badge-green':'badge-red'}">${p.active?'Aktif':'Nonaktif'}</span></td>
             <td><button class="btn btn-outline btn-sm" onclick="openModal('product-modal')">Edit</button></td>
           </tr>`).join('')}
-          ${filtered.length===0?`<tr><td colspan="7" class="text-center text-muted" style="padding:40px;">Tidak ada produk ditemukan</td></tr>`:''}
+          ${filtered.length===0?`<tr><td colspan="7" class="text-center text-muted" style="padding:40px;">Tidak ada produk</td></tr>`:''}
         </tbody>
       </table>
     </div>
@@ -71,12 +90,11 @@ function render() {
   <div class="modal-overlay" id="product-modal" style="display:none;">
     <div class="modal-box modal-lg">
       <div class="modal-title">Tambah / Edit Produk</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="modal-grid-2">
         <div class="form-group">
           <label class="form-label">Outlet Target *</label>
           <select class="form-select">
-            <option>Cabang Dago (DGO)</option>
-            <option>Cabang Buah Batu (BBT)</option>
+            <option>Cabang Dago (DGO)</option><option>Cabang Buah Batu (BBT)</option>
           </select>
         </div>
         <div class="form-group">
@@ -87,32 +105,31 @@ function render() {
         </div>
         <div class="form-group">
           <label class="form-label">Nama Produk *</label>
-          <input class="form-input" placeholder="Contoh: Cappuccino" />
+          <input class="form-input" placeholder="Contoh: Cappuccino"/>
         </div>
         <div class="form-group">
           <label class="form-label">Kode Produk</label>
-          <input class="form-input" placeholder="Auto-generate jika kosong" />
+          <input class="form-input" placeholder="Auto-generate jika kosong"/>
         </div>
         <div class="form-group">
           <label class="form-label">Harga Jual (Rp) *</label>
-          <input class="form-input" type="number" placeholder="0" />
+          <input class="form-input" type="number" placeholder="0"/>
         </div>
         <div class="form-group">
           <label class="form-label">Harga HPP (Rp)</label>
-          <input class="form-input" type="number" placeholder="0" />
+          <input class="form-input" type="number" placeholder="0"/>
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Deskripsi</label>
         <textarea class="form-input" placeholder="Opsional..."></textarea>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-        <input type="checkbox" id="chk-active" checked />
-        <label for="chk-active" style="font-size:13px;cursor:pointer;">Produk aktif (tersedia di kasir)</label>
-      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px;">
+        <input type="checkbox" checked/> Produk aktif (tersedia di kasir)
+      </label>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('product-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Produk berhasil disimpan! (Demo)');closeModal('product-modal')">Simpan Produk</button>
+        <button class="btn btn-primary" onclick="alert('Produk berhasil disimpan! (Demo)');closeModal('product-modal')">Simpan</button>
       </div>
     </div>
   </div>`;

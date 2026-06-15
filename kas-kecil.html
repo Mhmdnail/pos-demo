@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Kas Kecil — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) { .hide-sm { display:none !important; } }
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
@@ -20,7 +23,7 @@ function render() {
   content.innerHTML = `
   <div class="page-header">
     <h1 class="page-title">Kas Kecil</h1>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <input type="date" class="form-input" style="width:160px;" value="2025-06-11"/>
       <button class="btn btn-primary" onclick="openModal('kas-modal')">
         <i class="ti ti-plus"></i> Tambah Transaksi
@@ -28,11 +31,11 @@ function render() {
     </div>
   </div>
 
-  <div class="summary-grid summary-grid-3" style="margin-bottom:20px;">
+  <div class="summary-grid summary-grid-3">
     <div class="stat-card" style="border-left:3px solid var(--brand-mid);">
       <div class="stat-label">Saldo Sekarang</div>
       <div class="stat-value" style="color:var(--brand-mid);">${formatRp(balance)}</div>
-      <div class="stat-sub">per ${formatDate('2025-06-11')}</div>
+      <div class="stat-sub">per 11 Jun 2025</div>
     </div>
     <div class="stat-card" style="border-left:3px solid #3B82F6;">
       <div class="stat-label">Total Masuk</div>
@@ -45,49 +48,54 @@ function render() {
   </div>
 
   <div class="card" style="padding:0;overflow:hidden;">
-    <div style="padding:14px 16px;font-weight:600;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-      <span>Riwayat Transaksi</span>
-      <div style="display:flex;gap:6px;">
-        <select class="form-select" style="width:160px;padding:5px 10px;font-size:12px;">
-          <option value="">Semua Tipe</option>
-          <option value="in">Pemasukan</option>
-          <option value="out">Pengeluaran</option>
-        </select>
-      </div>
+    <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span style="font-weight:600;">Riwayat Transaksi</span>
+      <select class="form-select" style="width:160px;padding:5px 10px;font-size:12px;">
+        <option>Semua Tipe</option>
+        <option>Pemasukan</option>
+        <option>Pengeluaran</option>
+      </select>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>Waktu</th><th>Tipe</th><th>Kategori</th><th>Keterangan</th><th>Referensi</th><th class="text-right">Jumlah</th><th class="text-right">Saldo</th></tr>
+          <tr>
+            <th class="hide-sm">Waktu</th>
+            <th>Tipe</th>
+            <th>Kategori</th>
+            <th class="hide-sm">Keterangan</th>
+            <th class="hide-sm">Referensi</th>
+            <th class="text-right">Jumlah</th>
+            <th class="text-right hide-sm">Saldo</th>
+          </tr>
         </thead>
         <tbody>
           ${DUMMY.kasKecil.slice().reverse().map(t=>`
           <tr>
-            <td style="font-size:12px;white-space:nowrap;color:var(--txt3);">${formatDateTime(t.created_at)}</td>
+            <td class="hide-sm" style="font-size:11px;white-space:nowrap;color:var(--txt3);">${formatDateTime(t.created_at)}</td>
             <td>
               <span class="badge ${t.type==='in'?'badge-blue':'badge-red'}">
-                <i class="ti ${t.type==='in'?'ti-arrow-down-left':'ti-arrow-up-right'}" style="font-size:10px;"></i>
                 ${t.type==='in'?'Masuk':'Keluar'}
               </span>
             </td>
             <td style="font-weight:500;">${t.category}</td>
-            <td style="font-size:12px;color:var(--txt3);">${t.description||'-'}</td>
-            <td>
+            <td class="hide-sm" style="font-size:12px;color:var(--txt3);">${t.description||'—'}</td>
+            <td class="hide-sm">
               ${t.reference_no
                 ? `<code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${t.reference_no}</code>`
-                : '<span style="color:var(--txt3);">-</span>'}
+                : '<span style="color:var(--txt3);">—</span>'}
             </td>
             <td class="text-right font-bold" style="color:${t.type==='in'?'#3B82F6':'var(--red)'};">
-              ${t.type==='in'?'+':'-'}${formatRp(t.amount)}
+              ${t.type==='in'?'+':'−'}${formatRp(t.amount)}
             </td>
-            <td class="text-right" style="font-size:12px;color:var(--txt2);">${formatRp(t.balance_after)}</td>
+            <td class="text-right hide-sm" style="font-size:12px;color:var(--txt2);">${formatRp(t.balance_after)}</td>
           </tr>`).join('')}
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal Tambah Transaksi -->
+  <!-- Modal Tambah -->
   <div class="modal-overlay" id="kas-modal" style="display:none;">
     <div class="modal-box">
       <div class="modal-title">Tambah Transaksi Kas Kecil</div>
@@ -95,39 +103,36 @@ function render() {
         <label class="form-label">Tipe Transaksi *</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #3B82F6;border-radius:8px;background:#EFF6FF;cursor:pointer;font-size:13px;font-weight:500;color:#1D4ED8;">
-            <input type="radio" name="kas-type" value="in" checked /> <i class="ti ti-arrow-down-left"></i> Pemasukan
+            <input type="radio" name="kas-type" value="in" checked/> <i class="ti ti-arrow-down-left"></i> Pemasukan
           </label>
           <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--txt2);">
-            <input type="radio" name="kas-type" value="out" /> <i class="ti ti-arrow-up-right"></i> Pengeluaran
+            <input type="radio" name="kas-type" value="out"/> <i class="ti ti-arrow-up-right"></i> Pengeluaran
           </label>
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Kategori *</label>
         <select class="form-select">
-          <option>Modal Awal</option>
-          <option>Pengisian Tambahan</option>
-          <option>Bahan Habis</option>
-          <option>Operasional</option>
-          <option>Perlengkapan</option>
-          <option>Lain-lain</option>
+          <option>Modal Awal</option><option>Pengisian Tambahan</option>
+          <option>Bahan Habis</option><option>Operasional</option>
+          <option>Perlengkapan</option><option>Lain-lain</option>
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">Jumlah (Rp) *</label>
-        <input class="form-input" type="number" placeholder="0" style="font-size:16px;font-weight:600;" />
+        <input class="form-input" type="number" placeholder="0" style="font-size:16px;font-weight:600;"/>
       </div>
       <div class="form-group">
         <label class="form-label">Keterangan</label>
-        <input class="form-input" placeholder="Opsional..." />
+        <input class="form-input" placeholder="Opsional..."/>
       </div>
       <div class="form-group">
         <label class="form-label">No. Referensi</label>
-        <input class="form-input" placeholder="Opsional (misal: nomor nota)" />
+        <input class="form-input" placeholder="Opsional (misal: nomor nota)"/>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('kas-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Transaksi kas berhasil disimpan! (Demo)');closeModal('kas-modal')">Simpan</button>
+        <button class="btn btn-primary" onclick="alert('Transaksi kas disimpan! (Demo)');closeModal('kas-modal')">Simpan</button>
       </div>
     </div>
   </div>`;

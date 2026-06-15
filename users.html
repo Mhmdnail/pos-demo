@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>User — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) { .hide-sm { display:none !important; } }
+@media (max-width: 500px) {
+  .filter-bar { flex-direction: column !important; }
+  .filter-bar input, .filter-bar select { width:100% !important; }
+  .modal-grid-2 { grid-template-columns: 1fr !important; }
+}
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
@@ -28,7 +36,8 @@ function render() {
   const filtered = DUMMY.users.filter(u => {
     if (!showInactive && !u.active) return false;
     if (roleFilter && u.role_name !== roleFilter) return false;
-    if (searchVal && !u.name.toLowerCase().includes(searchVal.toLowerCase()) && !u.username.toLowerCase().includes(searchVal.toLowerCase())) return false;
+    if (searchVal && !u.name.toLowerCase().includes(searchVal.toLowerCase()) &&
+        !u.username.toLowerCase().includes(searchVal.toLowerCase())) return false;
     return true;
   });
 
@@ -40,7 +49,7 @@ function render() {
     </button>
   </div>
 
-  <div class="summary-grid summary-grid-4" style="margin-bottom:20px;">
+  <div class="summary-grid summary-grid-4">
     <div class="stat-card" style="text-align:center;"><div class="stat-label">Total User</div><div class="stat-value">${DUMMY.users.length}</div></div>
     ${Object.entries(ROLE_META).map(([k,v])=>`
     <div class="stat-card" style="text-align:center;">
@@ -50,21 +59,29 @@ function render() {
   </div>
 
   <div class="card" style="padding:0;overflow:hidden;">
-    <div style="padding:14px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);">
-      <input class="form-input" style="width:220px;" placeholder="Cari nama atau username..." value="${searchVal}" oninput="searchVal=this.value;render()" />
+    <div style="padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);" class="filter-bar">
+      <input class="form-input" style="width:220px;" placeholder="Cari nama atau username..."
+        value="${searchVal}" oninput="searchVal=this.value;render()"/>
       <select class="form-select" style="width:160px;" onchange="roleFilter=this.value;render()">
         <option value="">Semua Role</option>
         ${Object.entries(ROLE_META).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
       </select>
       <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;background:#FEF3C7;border:1px solid #F59E0B;padding:6px 12px;border-radius:6px;white-space:nowrap;">
-        <input type="checkbox" ${showInactive?'checked':''} onchange="showInactive=this.checked;render()" />
+        <input type="checkbox" ${showInactive?'checked':''} onchange="showInactive=this.checked;render()"/>
         Tampilkan nonaktif
       </label>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>User</th><th>Kode</th><th>Username</th><th>Role</th><th>Login Terakhir</th><th>Status</th><th></th></tr>
+          <tr>
+            <th>User</th>
+            <th class="hide-sm">Username</th>
+            <th>Role</th>
+            <th class="hide-sm">Login Terakhir</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody>
           ${filtered.map(u=>{
@@ -75,23 +92,27 @@ function render() {
                   <div style="width:32px;height:32px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--brand-dark);border:1.5px solid var(--brand-dim);flex-shrink:0;">
                     ${initials(u.name)}
                   </div>
-                  <span style="font-weight:500;">${u.name}</span>
+                  <div>
+                    <div style="font-weight:500;font-size:13px;">${u.name}</div>
+                    <div class="hide-sm" style="font-size:11px;color:var(--txt3);">${u.code}</div>
+                  </div>
                 </div>
               </td>
-              <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${u.code}</code></td>
-              <td style="font-size:12px;color:var(--txt2);font-family:monospace;">@${u.username}</td>
+              <td class="hide-sm" style="font-size:12px;color:var(--txt2);font-family:monospace;">@${u.username}</td>
               <td><span class="badge ${rm.cls}">${rm.label}</span></td>
-              <td style="font-size:12px;color:var(--txt3);">${u.last_login_at?formatDateTime(u.last_login_at):'Belum pernah'}</td>
+              <td class="hide-sm" style="font-size:12px;color:var(--txt3);">${u.last_login_at?formatDateTime(u.last_login_at):'Belum pernah'}</td>
               <td><span class="badge ${u.active?'badge-green':'badge-red'}">${u.active?'Aktif':'Nonaktif'}</span></td>
               <td>
-                <div style="display:flex;gap:6px;">
+                <div style="display:flex;gap:5px;">
                   <button class="btn btn-outline btn-sm" onclick="openModal('user-modal')">Edit</button>
-                  <button class="btn btn-outline btn-sm" onclick="openModal('reset-modal')"><i class="ti ti-key" style="font-size:11px;"></i></button>
+                  <button class="btn btn-outline btn-sm" onclick="openModal('reset-modal')" title="Reset Password">
+                    <i class="ti ti-key" style="font-size:11px;"></i>
+                  </button>
                 </div>
               </td>
             </tr>`;
           }).join('')}
-          ${filtered.length===0?`<tr><td colspan="7" class="text-center text-muted" style="padding:40px;">Tidak ada user ditemukan</td></tr>`:''}
+          ${filtered.length===0?`<tr><td colspan="6" class="text-center text-muted" style="padding:40px;">Tidak ada user</td></tr>`:''}
         </tbody>
       </table>
     </div>
@@ -101,22 +122,22 @@ function render() {
   <div class="modal-overlay" id="user-modal" style="display:none;">
     <div class="modal-box modal-lg">
       <div class="modal-title">Tambah / Edit User</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="modal-grid-2">
         <div class="form-group">
           <label class="form-label">Nama Lengkap *</label>
-          <input class="form-input" placeholder="Nama lengkap user" />
+          <input class="form-input" placeholder="Nama lengkap"/>
         </div>
         <div class="form-group">
           <label class="form-label">Username *</label>
-          <input class="form-input" placeholder="Harus unik, tanpa spasi" />
+          <input class="form-input" placeholder="Tanpa spasi"/>
         </div>
         <div class="form-group">
           <label class="form-label">Password *</label>
-          <input class="form-input" type="password" placeholder="Min. 6 karakter" />
+          <input class="form-input" type="password" placeholder="Min. 6 karakter"/>
         </div>
         <div class="form-group">
           <label class="form-label">Konfirmasi Password *</label>
-          <input class="form-input" type="password" placeholder="Ulangi password" />
+          <input class="form-input" type="password" placeholder="Ulangi password"/>
         </div>
         <div class="form-group">
           <label class="form-label">Role *</label>
@@ -127,19 +148,18 @@ function render() {
         <div class="form-group">
           <label class="form-label">Outlet</label>
           <select class="form-select">
-            <option value="">-- Semua Outlet --</option>
+            <option value="">— Semua Outlet —</option>
             <option>Cabang Dago (DGO)</option>
             <option>Cabang Buah Batu (BBT)</option>
           </select>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;margin-top:4px;">
-        <input type="checkbox" id="chk-user-active" checked />
-        <label for="chk-user-active" style="font-size:13px;cursor:pointer;">User aktif</label>
-      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px;">
+        <input type="checkbox" checked/> User aktif
+      </label>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('user-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('User berhasil disimpan! (Demo)');closeModal('user-modal')">Simpan</button>
+        <button class="btn btn-primary" onclick="alert('User disimpan! (Demo)');closeModal('user-modal')">Simpan</button>
       </div>
     </div>
   </div>
@@ -148,18 +168,20 @@ function render() {
   <div class="modal-overlay" id="reset-modal" style="display:none;">
     <div class="modal-box modal-sm">
       <div class="modal-title">Reset Password</div>
-      <div style="font-size:13px;color:var(--txt3);margin-bottom:14px;">Reset password untuk user <strong style="color:var(--txt);">Budi Santoso</strong>.</div>
+      <div style="font-size:13px;color:var(--txt3);margin-bottom:14px;">
+        Reset password untuk user <strong style="color:var(--txt);">Budi Santoso</strong>.
+      </div>
       <div class="form-group">
         <label class="form-label">Password Baru *</label>
-        <input class="form-input" type="password" placeholder="Min. 6 karakter" />
+        <input class="form-input" type="password" placeholder="Min. 6 karakter"/>
       </div>
       <div class="form-group">
         <label class="form-label">Konfirmasi Password *</label>
-        <input class="form-input" type="password" placeholder="Ulangi password" />
+        <input class="form-input" type="password" placeholder="Ulangi password"/>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('reset-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Password berhasil direset! (Demo)');closeModal('reset-modal')">Reset</button>
+        <button class="btn btn-primary" onclick="alert('Password direset! (Demo)');closeModal('reset-modal')">Reset</button>
       </div>
     </div>
   </div>`;

@@ -26,8 +26,9 @@ function buildShell(pageTitle, activeNav) {
 
   document.body.innerHTML = `
     <div class="demo-banner">Mode Demo &nbsp;·&nbsp; Login sebagai <span>${DEMO_USER.name}</span> (${DEMO_USER.role})</div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="app-shell">
-      <aside class="sidebar">
+      <aside class="sidebar" id="app-sidebar">
         <a href="kasir.html" class="sidebar-logo">
           <i class="ti ti-leaf"></i>
         </a>
@@ -48,6 +49,9 @@ function buildShell(pageTitle, activeNav) {
       </aside>
       <div class="app-main">
         <header class="topbar">
+          <button class="topbar-hamburger" id="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="ti ti-menu-2"></i>
+          </button>
           <span class="topbar-title">${pageTitle}</span>
           <div class="topbar-right">
             <div class="shift-chip">
@@ -75,6 +79,30 @@ function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 document.addEventListener('click', e => {
   if (e.target.classList.contains('modal-overlay')) {
     e.target.style.display = 'none';
+  }
+});
+
+// ── Sidebar toggle (mobile) ────────────────────────────────────
+function toggleSidebar() {
+  const sidebar   = document.getElementById('app-sidebar');
+  const backdrop  = document.getElementById('sidebar-backdrop');
+  if (!sidebar) return;
+  const isOpen = sidebar.classList.contains('open');
+  if (isOpen) {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('show');
+  } else {
+    sidebar.classList.add('open');
+    backdrop.classList.add('show');
+  }
+}
+// Close sidebar when backdrop clicked
+document.addEventListener('click', e => {
+  if (e.target.id === 'sidebar-backdrop') {
+    const sidebar  = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (sidebar)  sidebar.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('show');
   }
 });
 

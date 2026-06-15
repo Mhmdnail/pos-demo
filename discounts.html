@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Diskon — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) { .hide-sm { display:none !important; } }
+@media (max-width: 500px) { .modal-grid-2 { grid-template-columns: 1fr !important; } }
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
@@ -20,34 +24,51 @@ function render() {
       <i class="ti ti-plus"></i> Tambah Diskon
     </button>
   </div>
+
   <div class="card" style="padding:0;overflow:hidden;">
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>Nilai</th><th>Voucher</th><th>Priority</th><th>Stackable</th><th>Berlaku</th><th>Status</th><th></th></tr>
+          <tr>
+            <th>Nama</th>
+            <th>Tipe</th>
+            <th>Nilai</th>
+            <th class="hide-sm">Voucher</th>
+            <th class="hide-sm">Berlaku</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody>
           ${DUMMY.discounts.map(d=>`
           <tr>
-            <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${d.code_internal}</code></td>
-            <td style="font-weight:500;">${d.name}</td>
-            <td><span class="badge badge-gray" style="font-size:11px;">${d.type==='percentage'?'Persentase':d.type==='nominal'?'Nominal':'Buy X Get Y'}</span></td>
-            <td style="font-weight:600;">${d.type==='percentage'?d.value+'%':formatRp(d.value)}</td>
             <td>
-              ${d.code?`<code style="font-size:11px;background:#EDE9FE;color:#5B21B6;padding:2px 6px;border-radius:4px;">${d.code}</code>`:'<span style="color:var(--txt3);">-</span>'}
+              <div style="font-weight:500;">${d.name}</div>
+              <div style="font-size:11px;color:var(--txt3);">${d.code_internal}</div>
             </td>
-            <td style="text-align:center;font-weight:600;">${d.priority}</td>
-            <td style="text-align:center;"><span class="badge ${d.is_stackable?'badge-green':'badge-gray'}">${d.is_stackable?'Ya':'Tidak'}</span></td>
-            <td style="font-size:11px;color:var(--txt3);">
-              ${d.valid_from||d.valid_until ? `
-                ${d.valid_from?`<div>${formatDate(d.valid_from)}</div>`:''}
-                ${d.valid_until?`<div>s/d ${formatDate(d.valid_until)}</div>`:''}
-              ` : '<span style="color:var(--txt3);">Selalu aktif</span>'}
+            <td>
+              <span class="badge badge-gray" style="font-size:11px;">
+                ${d.type==='percentage'?'Persentase':'Nominal'}
+              </span>
+            </td>
+            <td style="font-weight:600;">
+              ${d.type==='percentage'?d.value+'%':formatRp(d.value)}
+            </td>
+            <td class="hide-sm">
+              ${d.code
+                ? `<code style="font-size:11px;background:#EDE9FE;color:#5B21B6;padding:2px 6px;border-radius:4px;">${d.code}</code>`
+                : '<span style="color:var(--txt3);">—</span>'}
+            </td>
+            <td class="hide-sm" style="font-size:11px;color:var(--txt3);">
+              ${d.valid_from||d.valid_until
+                ? `${d.valid_from?formatDate(d.valid_from):'∞'}
+                   &nbsp;–&nbsp;
+                   ${d.valid_until?formatDate(d.valid_until):'∞'}`
+                : 'Selalu aktif'}
             </td>
             <td><span class="badge ${d.active?'badge-green':'badge-red'}">${d.active?'Aktif':'Nonaktif'}</span></td>
             <td><button class="btn btn-outline btn-sm" onclick="openModal('discount-modal')">Edit</button></td>
           </tr>`).join('')}
-          ${DUMMY.discounts.length===0?`<tr><td colspan="10" class="text-center text-muted" style="padding:40px;">Belum ada diskon</td></tr>`:''}
         </tbody>
       </table>
     </div>
@@ -63,49 +84,45 @@ function render() {
       </div>
       <div class="form-group">
         <label class="form-label">Nama Diskon *</label>
-        <input class="form-input" placeholder="Contoh: Happy Hour Pagi" />
+        <input class="form-input" placeholder="Contoh: Happy Hour Pagi"/>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="modal-grid-2">
         <div class="form-group">
           <label class="form-label">Tipe *</label>
-          <select class="form-select">
-            <option>Persentase (%)</option>
-            <option>Nominal (Rp)</option>
-            <option>Buy X Get Y</option>
-          </select>
+          <select class="form-select"><option>Persentase (%)</option><option>Nominal (Rp)</option></select>
         </div>
         <div class="form-group">
           <label class="form-label">Nilai *</label>
-          <input class="form-input" type="number" placeholder="Contoh: 10" />
+          <input class="form-input" type="number" placeholder="10"/>
         </div>
         <div class="form-group">
           <label class="form-label">Kode Voucher</label>
-          <input class="form-input" placeholder="Kosongkan jika otomatis" style="text-transform:uppercase;" />
+          <input class="form-input" placeholder="Kosongkan jika otomatis" style="text-transform:uppercase;"/>
         </div>
         <div class="form-group">
           <label class="form-label">Priority</label>
-          <input class="form-input" type="number" value="1" min="1" />
+          <input class="form-input" type="number" value="1" min="1"/>
         </div>
         <div class="form-group">
           <label class="form-label">Berlaku Dari</label>
-          <input class="form-input" type="date" />
+          <input class="form-input" type="date"/>
         </div>
         <div class="form-group">
           <label class="form-label">Berlaku Sampai</label>
-          <input class="form-input" type="date" />
+          <input class="form-input" type="date"/>
         </div>
       </div>
-      <div style="display:flex;gap:16px;margin-bottom:14px;">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-          <input type="checkbox" /> Stackable (bisa digabung diskon lain)
+          <input type="checkbox"/> Stackable
         </label>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-          <input type="checkbox" checked /> Aktif
+          <input type="checkbox" checked/> Aktif
         </label>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('discount-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="alert('Diskon berhasil disimpan! (Demo)');closeModal('discount-modal')">Simpan</button>
+        <button class="btn btn-primary" onclick="alert('Diskon disimpan! (Demo)');closeModal('discount-modal')">Simpan</button>
       </div>
     </div>
   </div>`;

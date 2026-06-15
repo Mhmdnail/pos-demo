@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Purchase Order — POS Coffee Shop</title>
 <link rel="stylesheet" href="shared.css"/>
+<style>
+@media (max-width: 700px) { .hide-sm { display:none !important; } }
+@media (max-width: 500px) { .modal-grid-2 { grid-template-columns: 1fr !important; } }
+</style>
 </head>
 <body>
 <script src="shared.js"></script>
@@ -14,17 +18,14 @@ const content = document.getElementById('page-content');
 let statusFilter = '';
 
 const STATUS_META = {
-  draft:     { label:'Draft',    cls:'badge-gray'  },
-  ordered:   { label:'Dipesan', cls:'badge-amber' },
-  received:  { label:'Diterima',cls:'badge-green' },
-  cancelled: { label:'Batal',   cls:'badge-red'   },
+  draft:    { label:'Draft',    cls:'badge-gray'  },
+  ordered:  { label:'Dipesan', cls:'badge-amber' },
+  received: { label:'Diterima',cls:'badge-green' },
+  cancelled:{ label:'Batal',   cls:'badge-red'   },
 };
 
 function render() {
   const filtered = DUMMY.purchaseOrders.filter(p => !statusFilter || p.status === statusFilter);
-  const totalDraft    = DUMMY.purchaseOrders.filter(p=>p.status==='draft').length;
-  const totalOrdered  = DUMMY.purchaseOrders.filter(p=>p.status==='ordered').length;
-  const totalReceived = DUMMY.purchaseOrders.filter(p=>p.status==='received').length;
 
   content.innerHTML = `
   <div class="page-header">
@@ -34,52 +35,46 @@ function render() {
     </button>
   </div>
 
-  <div class="summary-grid summary-grid-4" style="margin-bottom:20px;">
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Total PO</div>
-      <div class="stat-value">${DUMMY.purchaseOrders.length}</div>
-    </div>
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Draft</div>
-      <div class="stat-value" style="color:var(--txt3);">${totalDraft}</div>
-    </div>
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Dipesan</div>
-      <div class="stat-value" style="color:var(--amber);">${totalOrdered}</div>
-    </div>
-    <div class="stat-card" style="text-align:center;">
-      <div class="stat-label">Diterima</div>
-      <div class="stat-value" style="color:var(--brand-mid);">${totalReceived}</div>
-    </div>
+  <div class="summary-grid summary-grid-4">
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Total PO</div><div class="stat-value">${DUMMY.purchaseOrders.length}</div></div>
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Draft</div><div class="stat-value" style="color:var(--txt3);">${DUMMY.purchaseOrders.filter(p=>p.status==='draft').length}</div></div>
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Dipesan</div><div class="stat-value" style="color:var(--amber);">${DUMMY.purchaseOrders.filter(p=>p.status==='ordered').length}</div></div>
+    <div class="stat-card" style="text-align:center;"><div class="stat-label">Diterima</div><div class="stat-value" style="color:var(--brand-mid);">${DUMMY.purchaseOrders.filter(p=>p.status==='received').length}</div></div>
   </div>
 
   <div class="card" style="padding:0;overflow:hidden;">
-    <div style="padding:14px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;">
-      <div style="display:flex;gap:4px;">
-        ${[['','Semua'],['draft','Draft'],['ordered','Dipesan'],['received','Diterima'],['cancelled','Batal']].map(([v,l])=>`
-          <button class="btn ${statusFilter===v?'btn-primary':'btn-outline'} btn-sm" onclick="statusFilter='${v}';render()">${l}</button>`).join('')}
-      </div>
+    <div style="padding:12px 14px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+      ${[['','Semua'],['draft','Draft'],['ordered','Dipesan'],['received','Diterima'],['cancelled','Batal']].map(([v,l])=>`
+        <button class="btn ${statusFilter===v?'btn-primary':'btn-outline'} btn-sm"
+          onclick="statusFilter='${v}';render()">${l}</button>`).join('')}
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
-          <tr><th>No. PO</th><th>Supplier</th><th>Tgl Order</th><th>Dibuat Oleh</th><th>Item</th><th class="text-right">Total</th><th>Status</th><th></th></tr>
+          <tr>
+            <th>No. PO</th>
+            <th>Supplier</th>
+            <th class="hide-sm">Tgl Order</th>
+            <th class="hide-sm">Dibuat Oleh</th>
+            <th class="text-right">Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody>
-          ${filtered.map(p => {
+          ${filtered.map(p=>{
             const sm = STATUS_META[p.status]||{label:p.status,cls:'badge-gray'};
             return `<tr>
               <td><code style="font-size:11px;background:#F3F4F6;padding:2px 6px;border-radius:4px;">${p.po_number}</code></td>
               <td style="font-weight:500;">${p.supplier_name}</td>
-              <td style="font-size:12px;color:var(--txt3);">${formatDate(p.order_date)}</td>
-              <td style="font-size:12px;color:var(--txt3);">${p.created_by_name}</td>
-              <td style="font-size:12px;">${p.items.length} item</td>
+              <td class="hide-sm" style="font-size:12px;color:var(--txt3);">${formatDate(p.order_date)}</td>
+              <td class="hide-sm" style="font-size:12px;color:var(--txt3);">${p.created_by_name}</td>
               <td class="text-right font-bold" style="color:var(--brand-mid);">${formatRp(p.total_amount)}</td>
               <td><span class="badge ${sm.cls}">${sm.label}</span></td>
               <td><button class="btn btn-outline btn-sm" onclick="showPODetail(${p.id})">Detail</button></td>
             </tr>`;
           }).join('')}
-          ${filtered.length===0?`<tr><td colspan="8" class="text-center text-muted" style="padding:40px;">Tidak ada purchase order</td></tr>`:''}
+          ${filtered.length===0?`<tr><td colspan="7" class="text-center text-muted" style="padding:40px;">Tidak ada PO</td></tr>`:''}
         </tbody>
       </table>
     </div>
@@ -89,21 +84,21 @@ function render() {
   <div class="modal-overlay" id="po-modal" style="display:none;">
     <div class="modal-box modal-lg">
       <div class="modal-title">Buat Purchase Order Baru</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="modal-grid-2">
         <div class="form-group">
           <label class="form-label">Supplier *</label>
           <select class="form-select">
-            <option value="">-- Pilih Supplier --</option>
+            <option value="">— Pilih Supplier —</option>
             ${DUMMY.suppliers.filter(s=>s.active).map(s=>`<option>${s.name}</option>`).join('')}
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Tanggal Order</label>
-          <input class="form-input" type="date" value="2025-06-11" />
+          <label class="form-label">Tgl Order</label>
+          <input class="form-input" type="date" value="2025-06-11"/>
         </div>
         <div class="form-group">
           <label class="form-label">Estimasi Tiba</label>
-          <input class="form-input" type="date" />
+          <input class="form-input" type="date"/>
         </div>
         <div class="form-group">
           <label class="form-label">Outlet Tujuan *</label>
@@ -113,35 +108,41 @@ function render() {
           </select>
         </div>
       </div>
-
-      <div style="font-size:13px;font-weight:600;margin-bottom:10px;margin-top:4px;">Item yang Dipesan</div>
+      <div style="font-size:13px;font-weight:600;margin:4px 0 10px;">Item yang Dipesan</div>
       <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;">
-        <table class="table" style="margin:0;">
-          <thead><tr><th>Bahan Baku</th><th class="text-right">Qty</th><th>Satuan</th><th class="text-right">Harga/Unit</th><th class="text-right">Subtotal</th><th></th></tr></thead>
-          <tbody>
-            <tr>
-              <td><select class="form-select" style="padding:4px 8px;font-size:12px;">${DUMMY.materials.map(m=>`<option>${m.name}</option>`).join('')}</select></td>
-              <td><input class="form-input" style="width:70px;padding:4px 8px;font-size:12px;text-align:right;" type="number" value="1000" /></td>
-              <td style="font-size:12px;color:var(--txt3);">gram</td>
-              <td><input class="form-input" style="width:90px;padding:4px 8px;font-size:12px;text-align:right;" type="number" value="180" /></td>
-              <td style="font-size:12px;font-weight:600;color:var(--brand-mid);">Rp 180.000</td>
-              <td><button class="btn btn-outline btn-sm" style="color:var(--red);">×</button></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="table" style="margin:0;">
+            <thead><tr><th>Bahan Baku</th><th class="text-right">Qty</th><th class="hide-sm">Satuan</th><th class="text-right">Harga/Unit</th><th class="text-right hide-sm">Subtotal</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td>
+                  <select class="form-select" style="padding:4px 8px;font-size:12px;">
+                    ${DUMMY.materials.map(m=>`<option>${m.name}</option>`).join('')}
+                  </select>
+                </td>
+                <td><input class="form-input" style="width:70px;padding:4px 8px;font-size:12px;text-align:right;" type="number" value="1000"/></td>
+                <td class="hide-sm" style="font-size:12px;color:var(--txt3);">gram</td>
+                <td><input class="form-input" style="width:90px;padding:4px 8px;font-size:12px;text-align:right;" type="number" value="180"/></td>
+                <td class="hide-sm" style="font-size:12px;font-weight:600;color:var(--brand-mid);">Rp 180.000</td>
+                <td><button class="btn btn-outline btn-sm" style="color:var(--red);">×</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div style="padding:8px 14px;border-top:1px solid var(--bg4);">
-          <button class="btn btn-outline btn-sm" onclick="alert('Tambah item (Demo)')"><i class="ti ti-plus" style="font-size:12px;"></i> Tambah Item</button>
+          <button class="btn btn-outline btn-sm" onclick="alert('Tambah item (Demo)')">
+            <i class="ti ti-plus" style="font-size:12px;"></i> Tambah Item
+          </button>
         </div>
       </div>
-
       <div class="form-group">
         <label class="form-label">Catatan</label>
         <textarea class="form-input" placeholder="Opsional..."></textarea>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('po-modal')">Batal</button>
-        <button class="btn btn-outline" onclick="alert('PO disimpan sebagai Draft! (Demo)');closeModal('po-modal')">Simpan Draft</button>
-        <button class="btn btn-primary" onclick="alert('PO berhasil dikirim ke supplier! (Demo)');closeModal('po-modal')">Kirim PO</button>
+        <button class="btn btn-outline" onclick="alert('Disimpan sebagai Draft! (Demo)');closeModal('po-modal')">Draft</button>
+        <button class="btn btn-primary" onclick="alert('PO dikirim! (Demo)');closeModal('po-modal')">Kirim PO</button>
       </div>
     </div>
   </div>
@@ -156,10 +157,12 @@ function showPODetail(id) {
   const po = DUMMY.purchaseOrders.find(p=>p.id===id);
   const sm = STATUS_META[po.status]||{label:po.status,cls:'badge-gray'};
   document.getElementById('po-detail-content').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
       <div>
         <div style="font-size:16px;font-weight:700;">${po.po_number}</div>
-        <div style="font-size:12px;color:var(--txt3);margin-top:3px;">Dibuat oleh ${po.created_by_name} · ${formatDate(po.order_date)}</div>
+        <div style="font-size:12px;color:var(--txt3);margin-top:3px;">
+          Dibuat oleh ${po.created_by_name} · ${formatDate(po.order_date)}
+        </div>
       </div>
       <span class="badge ${sm.cls}" style="font-size:13px;padding:5px 12px;">${sm.label}</span>
     </div>
@@ -167,10 +170,11 @@ function showPODetail(id) {
       <div><div style="font-size:11px;color:var(--txt3);">Supplier</div><div style="font-weight:600;">${po.supplier_name}</div></div>
       <div><div style="font-size:11px;color:var(--txt3);">Tgl Order</div><div style="font-weight:600;">${formatDate(po.order_date)}</div></div>
     </div>
-    <table class="table" style="margin-bottom:12px;">
-      <thead><tr><th>Bahan</th><th class="text-right">Qty</th><th>Satuan</th><th class="text-right">Harga/Unit</th><th class="text-right">Subtotal</th></tr></thead>
-      <tbody>
-        ${po.items.map(i=>`
+    <div class="table-wrap" style="margin-bottom:12px;">
+      <table class="table">
+        <thead><tr><th>Bahan</th><th class="text-right">Qty</th><th>Satuan</th><th class="text-right">Harga/Unit</th><th class="text-right">Subtotal</th></tr></thead>
+        <tbody>
+          ${po.items.map(i=>`
           <tr>
             <td style="font-weight:500;">${i.name}</td>
             <td class="text-right">${i.qty.toLocaleString('id-ID')}</td>
@@ -178,12 +182,15 @@ function showPODetail(id) {
             <td class="text-right">${formatRp(i.unit_price)}</td>
             <td class="text-right font-bold" style="color:var(--brand-mid);">${formatRp(i.total)}</td>
           </tr>`).join('')}
-      </tbody>
-    </table>
-    <div style="text-align:right;font-size:16px;font-weight:700;margin-bottom:16px;">Total: <span style="color:var(--brand-mid);">${formatRp(po.total_amount)}</span></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;">
+        </tbody>
+      </table>
+    </div>
+    <div style="text-align:right;font-size:16px;font-weight:700;margin-bottom:16px;">
+      Total: <span style="color:var(--brand-mid);">${formatRp(po.total_amount)}</span>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
       <button class="btn btn-outline" onclick="closeModal('po-detail-modal')">Tutup</button>
-      ${po.status==='ordered'?`<button class="btn btn-primary" onclick="alert('PO ditandai diterima! (Demo)');closeModal('po-detail-modal')"><i class="ti ti-check"></i> Tandai Diterima</button>`:''}
+      ${po.status==='ordered'?`<button class="btn btn-primary" onclick="alert('Ditandai diterima! (Demo)');closeModal('po-detail-modal')"><i class="ti ti-check"></i> Tandai Diterima</button>`:''}
       ${po.status==='draft'?`<button class="btn btn-primary" onclick="alert('PO dikirim! (Demo)');closeModal('po-detail-modal')"><i class="ti ti-send"></i> Kirim PO</button>`:''}
     </div>`;
   openModal('po-detail-modal');
